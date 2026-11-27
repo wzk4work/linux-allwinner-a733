@@ -2726,8 +2726,9 @@
 &btlpm {
 	compatible  = "allwinner,sunxi-btlpm";
 	uart_index  = <0x1>;
-	bt_wake     = <&r_pio PM 3 GPIO_ACTIVE_HIGH>;
-	bt_hostwake = <&r_pio PM 4 GPIO_ACTIVE_HIGH>;
+	bt_rst_n-gpios    = <&r_pio PM 2 GPIO_ACTIVE_LOW>;
+	bt_wake-gpios     = <&r_pio PM 3 GPIO_ACTIVE_HIGH>;
+	bt_hostwake-gpios = <&r_pio PM 4 GPIO_ACTIVE_HIGH>;
 	status      = "okay";
 };
 
@@ -3167,8 +3168,24 @@
 	status = "disabled";
 };
 
-&gpu  {
+&gpu {
+	compatible = "img,img-rogue";
+	reg = <0x0 0x01800000 0x0 0x90000>;
+	interrupts = <GIC_SPI 63 IRQ_TYPE_LEVEL_HIGH>;
+	/delete-property/ interrupt-names;
+	clocks = <&ccu CLK_GPU0>,
+		 <&ccu CLK_BUS_GPU0>,
+		 <&ccu CLK_MBUS_GPU0_GATE>;
+	clock-names = "core", "sys", "mem";
+	assigned-clocks = <&ccu CLK_PLL_GPU0>, <&ccu CLK_GPU0>;
+	assigned-clock-parents = <0>, <&ccu CLK_PLL_GPU0>;
+	assigned-clock-rates = <600000000>, <600000000>;
+	resets = <&ccu RST_BUS_GPU0>;
+	/delete-property/ reset-names;
+	power-domains = <&pd SUN60IW2_PCK_GPU_TOP>;
+	/delete-property/ operating-points-v2;
 	gpu-supply = <&reg_dcdc4>;
+	status = "okay";
 };
 
 &sid {
