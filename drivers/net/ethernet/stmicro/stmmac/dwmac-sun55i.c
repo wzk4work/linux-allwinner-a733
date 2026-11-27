@@ -10,6 +10,8 @@
  */
 
 #include <linux/bitfield.h>
+#include <linux/delay.h>
+#include <linux/reset.h>
 #include <linux/bits.h>
 #include <linux/mfd/syscon.h>
 #include <linux/module.h>
@@ -140,7 +142,8 @@ static int sun60i_gmac210_set_glue(struct platform_device *pdev,
 		reg |= BIT(16);
 
 	writel(reg, glue);
-	dev_info(dev, "sun60i-gmac210 glue configured: %#010x\n", reg);
+	dev_info(dev, "sun60i-gmac210 glue configured: wrote=%#010x read=%#010x\n",
+		 reg, readl(glue));
 	return 0;
 }
 
@@ -165,15 +168,6 @@ static int sun55i_gmac200_probe(struct platform_device *pdev)
 	plat_dat->host_dma_width = 32;
 
 	if (of_device_is_compatible(dev->of_node, "allwinner,sunxi-gmac-210")) {
-		ret = sun60i_gmac210_set_glue(pdev, plat_dat);
-		if (ret)
-			return ret;
-
-		clk = devm_clk_get_optional_enabled(dev, "phy");
-		if (IS_ERR(clk))
-			return dev_err_probe(dev, PTR_ERR(clk),
-					     "Failed to get or enable PHY clock\n");
-
 		ret = devm_regulator_get_enable_optional(dev, "dwmac3v3");
 		if (ret)
 			return dev_err_probe(dev, ret, "Failed to enable dwmac3v3 supply\n");
@@ -181,6 +175,35 @@ static int sun55i_gmac200_probe(struct platform_device *pdev)
 		ret = devm_regulator_get_enable_optional(dev, "phy3v3");
 		if (ret)
 			return dev_err_probe(dev, ret, "Failed to enable phy3v3 supply\n");
+
+		clk = devm_clk_get_optional_enabled(dev, "phy");
+		if (IS_ERR(clk))
+			return dev_err_probe(dev, PTR_ERR(clk),
+					     "Failed to get or enable PHY clock\n");
+
+		ret = clk_prepare_enable(plat_dat->stmmac_clk);
+		if (ret)
+			return ret;
+		ret = clk_prepare_enable(plat_dat->pclk);
+		if (ret)
+			return ret;
+
+		if (plat_dat->stmmac_ahb_rst) {
+			reset_control_deassert(plat_dat->stmmac_ahb_rst);
+			plat_dat->stmmac_ahb_rst = NULL;
+		}
+		if (plat_dat->stmmac_rst) {
+			reset_control_assert(plat_dat->stmmac_rst);
+			udelay(10);
+			reset_control_deassert(plat_dat->stmmac_rst);
+			plat_dat->stmmac_rst = NULL;
+		}
+
+		ret = sun60i_gmac210_set_glue(pdev, plat_dat);
+		if (ret)
+			return ret;
+
+		msleep(150);
 	} else {
 		ret = sun55i_gmac200_set_syscon(dev, plat_dat);
 		if (ret)
