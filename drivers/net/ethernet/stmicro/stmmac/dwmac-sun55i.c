@@ -192,16 +192,17 @@ static int sun55i_gmac200_probe(struct platform_device *pdev)
 			reset_control_deassert(plat_dat->stmmac_ahb_rst);
 			plat_dat->stmmac_ahb_rst = NULL;
 		}
-		if (plat_dat->stmmac_rst) {
-			reset_control_assert(plat_dat->stmmac_rst);
-			udelay(10);
-			reset_control_deassert(plat_dat->stmmac_rst);
-			plat_dat->stmmac_rst = NULL;
-		}
 
 		ret = sun60i_gmac210_set_glue(pdev, plat_dat);
 		if (ret)
 			return ret;
+
+		if (plat_dat->stmmac_rst) {
+			reset_control_assert(plat_dat->stmmac_rst);
+			udelay(20);
+			reset_control_deassert(plat_dat->stmmac_rst);
+			plat_dat->stmmac_rst = NULL;
+		}
 
 		msleep(150);
 	} else {
