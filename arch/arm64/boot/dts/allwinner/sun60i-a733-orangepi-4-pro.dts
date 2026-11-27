@@ -1497,7 +1497,6 @@
 	cd-gpios = <&pio PF 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
 	/*non-removable;*/
 	/*broken-cd;*/
-	cd-inverted;
 	/*data3-detect;*/
 	/*card-pwr-gpios = <&pio PH 14 1 1 2 0xffffffff>;*/
 	cd-used-24M;
@@ -1516,6 +1515,7 @@
 	max-frequency = <150000000>;
 	ctl-spec-caps = <0x428>;
 	vmmc-supply = <&reg_dc1sw2>;
+	vqmmc-supply = <&reg_dc1sw2>;
 	vqmmc33sw-supply = <&reg_dc1sw2>;
 	vdmmc33sw-supply = <&reg_dc1sw2>;
 	vqmmc18sw-supply = <&reg_cldo5>;
@@ -2663,6 +2663,11 @@
 &cpu0 {
 	cpu-supply = <&reg_dcdc5>;
 };
+&cpu1 { cpu-supply = <&reg_dcdc5>; };
+&cpu2 { cpu-supply = <&reg_dcdc5>; };
+&cpu3 { cpu-supply = <&reg_dcdc5>; };
+&cpu4 { cpu-supply = <&reg_dcdc5>; };
+&cpu5 { cpu-supply = <&reg_dcdc5>; };
 
 &dsufreq {
 	dsu-supply = <&reg_dcdc5>;
@@ -2671,6 +2676,7 @@
 &cpu6 {
 	cpu-supply = <&reg_dcdc3>;
 };
+&cpu7 { cpu-supply = <&reg_dcdc3>; };
 
 &npu {
 	npu-supply = <&reg_dcdc2>;

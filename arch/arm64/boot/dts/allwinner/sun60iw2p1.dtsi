@@ -917,7 +917,7 @@
 			reg = <0x0 0x07090000 0x0 0x320>;
 			interrupts = <GIC_SPI 196 IRQ_TYPE_LEVEL_HIGH>;
 			clocks = <&r_ccu CLK_RTC>, <&rtc_ccu CLK_RTC_1K>, <&rtc_ccu CLK_RTC_SPI>;
-			clock-names = "r-ahb-rtc", "rtc-1k", "rtc-spi";
+			clock-names = "bus", "rtc-1k", "rtc-spi";
 			resets = <&r_ccu RST_BUS_RTC>;
 			gpr_cur_pos = <6>;
 			gpr_bootcount_pos = <7>;
@@ -1356,46 +1356,12 @@
 
 		sid: sid@3006000 {
 			compatible = "allwinner,sunxi-sid";
-			reg = <0x0 0x03006000 0 0x1000>;
+			reg = <0x0 0x03006000 0x0 0x1000>;
 			#address-cells = <1>;
 			#size-cells = <1>;
-			non-secure-maxoffset = <0x7C>;
-			non-secure-maxlen = <0x20>;
 
-			secure_status {
-				reg = <0x0 0>;
-				offset = <0xa0>;
-				size = <0x4>;
-			};
-			chipid {
-				reg = <0x0 0>;
-				offset = <0x200>;
-				size = <0x10>;
-			};
-			rotpk {
-				reg = <0x0 0>;
-				offset = <0x140>;
-				size = <0x20>;
-			};
-			ufs_cal_word_l {
-				offset = <0x260>;
-				mask = <0xfffffff>;
-				shift = <0>;
-			};
-			ufs_cal_word_h {
-				offset = <0x264>;
-				mask = <0xfffffff>;
-				shift = <0>;
-			};
-			dvfs_ori {
-				offset = <0x24C>;
-				mask = <0xff>;
-				shift = <8>;
-			};
-			dvfs_bak {
-				offset = <0x24C>;
-				mask = <0xff>;
-				shift = <16>;
+			ths_calibration: ths-calibration@44 {
+				reg = <0x44 0xc>;
 			};
 		};
 
@@ -1412,9 +1378,11 @@
 		ths: ths@2522000 {
 			compatible = "allwinner,sun60iw2p1-ths";
 			reg = <0x0 0x02522000 0x0 0x500>;
-			clocks = <&ccu CLK_THS0>,<&ccu CLK_GPADC0_24M>;
-			clock-names = "bus","gpadc";
+			clocks = <&ccu CLK_THS0>, <&ccu CLK_GPADC0_24M>;
+			clock-names = "bus", "gpadc";
 			resets = <&ccu RST_BUS_THS0>;
+			nvmem-cells = <&ths_calibration>;
+			nvmem-cell-names = "calibration";
 			#thermal-sensor-cells = <1>;
 		};
 
@@ -4443,7 +4411,7 @@
 		};
 
 		sdc0: sdmmc@4020000 {
-			compatible = "allwinner,sunxi-mmc-v5p3x";
+			compatible = "allwinner,sun60i-a733-emmc";
 			device_type = "sdc0";
 			reg = <0x0 0x04020000 0x0 0x1000>;
 			interrupts = <GIC_SPI 161 IRQ_TYPE_LEVEL_HIGH>;
@@ -4457,7 +4425,7 @@
 				 <&ccu CLK_MSI_LITE1>;
 			clock-names = "osc24m","pll_periph","pll_periph_2","mmc","ahb","mmc_store","mmc_mbus","mmc_msi_lite";
 			resets = <&ccu RST_BUS_SMHC0>;
-			reset-names = "rst";
+			reset-names = "ahb";
 			pinctrl-names = "default","mmc_1v8","sleep","uart_jtag";
 			pinctrl-0 = <&sdc0_pins_a &sdc0_pins_f>;
 			pinctrl-1 = <&sdc0_pins_b &sdc0_pins_g>;
@@ -4498,7 +4466,7 @@
 		};
 
 		sdc1: sdmmc@4021000 {
-			compatible = "allwinner,sunxi-mmc-v5p3x";
+			compatible = "allwinner,sun60i-a733-emmc";
 			device_type = "sdc1";
 			reg = <0x0 0x04021000 0x0 0x1000>;
 			interrupts = <GIC_SPI 162 IRQ_TYPE_LEVEL_HIGH>;
@@ -4512,7 +4480,7 @@
 				 <&ccu CLK_MSI_LITE1>;
 			clock-names = "osc24m","pll_periph","pll_periph_2","mmc","ahb","mmc_store","mmc_mbus","mmc_msi_lite";
 			resets = <&ccu RST_BUS_SMHC1>;
-			reset-names = "rst";
+			reset-names = "ahb";
 			pinctrl-names = "default","sleep";
 			pinctrl-0 = <&sdc1_pins_a &sdc1_pins_c>;
 			pinctrl-1 = <&sdc1_pins_b>;

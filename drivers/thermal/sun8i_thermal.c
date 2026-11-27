@@ -25,7 +25,7 @@
 
 #include "thermal_hwmon.h"
 
-#define MAX_SENSOR_NUM	4
+#define MAX_SENSOR_NUM	8
 
 #define FT_TEMP_MASK				GENMASK(11, 0)
 #define TEMP_CALIB_MASK				GENMASK(11, 0)
@@ -68,6 +68,8 @@ struct tsensor {
 struct ths_thermal_chip {
 	bool            has_mod_clk;
 	bool            has_bus_clk_reset;
+	bool			has_gpadc_clk;
+	bool			no_irq;
 	bool		needs_sram;
 	int		sensor_num;
 	int		offset;
@@ -90,6 +92,7 @@ struct ths_device {
 	struct reset_control			*reset;
 	struct clk				*bus_clk;
 	struct clk                              *mod_clk;
+	struct clk			*gpadc_clk;
 	struct tsensor				sensor[MAX_SENSOR_NUM];
 };
 
@@ -412,6 +415,12 @@ static int sun8i_ths_resource_init(struct ths_device *tmdev)
 			return PTR_ERR(tmdev->mod_clk);
 	}
 
+	if (tmdev->chip->has_gpadc_clk) {
+		tmdev->gpadc_clk = devm_clk_get_enabled(&pdev->dev, "gpadc");
+		if (IS_ERR(tmdev->gpadc_clk))
+			return PTR_ERR(tmdev->gpadc_clk);
+	}
+
 	ret = clk_set_rate(tmdev->mod_clk, 24000000);
 	if (ret)
 		return ret;
@@ -569,9 +578,11 @@ static int sun8i_ths_probe(struct platform_device *pdev)
 	if (ret)
 		return ret;
 
-	irq = platform_get_irq(pdev, 0);
-	if (irq < 0)
-		return irq;
+	if (!tmdev->chip->no_irq) {
+		irq = platform_get_irq(pdev, 0);
+		if (irq < 0)
+			return irq;
+	}
 
 	ret = tmdev->chip->init(tmdev);
 	if (ret)
@@ -581,16 +592,13 @@ static int sun8i_ths_probe(struct platform_device *pdev)
 	if (ret)
 		return ret;
 
-	/*
-	 * Avoid entering the interrupt handler, the thermal device is not
-	 * registered yet, we deffer the registration of the interrupt to
-	 * the end.
-	 */
-	ret = devm_request_threaded_irq(dev, irq, NULL,
-					sun8i_irq_thread,
-					IRQF_ONESHOT, "ths", tmdev);
-	if (ret)
-		return ret;
+	if (!tmdev->chip->no_irq) {
+		ret = devm_request_threaded_irq(dev, irq, NULL,
+						sun8i_irq_thread,
+						IRQF_ONESHOT, "ths", tmdev);
+		if (ret)
+			return ret;
+	}
 
 	return 0;
 }
@@ -708,6 +716,94 @@ static const struct ths_thermal_chip sun50i_h616_ths = {
 	.calc_temp = sun8i_ths_calc_temp,
 };
 
+
+static int sun60i_a733_calc_temp(struct ths_device *tmdev, int id, int reg)
+{
+	if (reg > 1769)
+		return (reg - 2822) * (-62);
+	return (reg - 2835) * (-59);
+}
+
+static int sun60i_a733_ths_calibrate(struct ths_device *tmdev,
+				     u16 *caldata, int callen)
+{
+	u32 ths_cal[3];
+	int i, ft_temp;
+
+	if (callen < 12)
+		return -EINVAL;
+
+	memcpy(ths_cal, caldata, sizeof(ths_cal));
+	ft_temp = ths_cal[0] & FT_TEMP_MASK;
+	if (!ft_temp)
+		return 0;
+
+	for (i = 0; i < tmdev->chip->sensor_num; i++) {
+		int delta, cdata, offset, reg;
+
+		switch (i) {
+		case 0:
+			reg = (ths_cal[0] >> 12) & TEMP_CALIB_MASK;
+			break;
+		case 1:
+			reg = ((ths_cal[0] >> 24) | (ths_cal[1] << 8)) & TEMP_CALIB_MASK;
+			break;
+		case 2:
+			reg = (ths_cal[1] >> 4) & TEMP_CALIB_MASK;
+			break;
+		case 3:
+			reg = (ths_cal[1] >> 16) & TEMP_CALIB_MASK;
+			break;
+		case 4:
+			reg = ((ths_cal[1] >> 28) | (ths_cal[2] << 4)) & TEMP_CALIB_MASK;
+			break;
+		default:
+			continue;
+		}
+
+		delta = (ft_temp * 100 - sun60i_a733_calc_temp(tmdev, i, reg)) / (-62);
+		cdata = CALIBRATE_DEFAULT - delta;
+		if (cdata & ~TEMP_CALIB_MASK)
+			continue;
+
+		offset = (i % 2) * 16;
+		regmap_update_bits(tmdev->regmap,
+				   SUN50I_H6_THS_TEMP_CALIB + (i / 2 * 4),
+				   0xfff << offset, cdata << offset);
+	}
+
+	return 0;
+}
+
+static int sun60i_a733_thermal_init(struct ths_device *tmdev)
+{
+	u32 val = GENMASK(tmdev->chip->sensor_num - 1, 0);
+
+	regmap_write(tmdev->regmap, SUN50I_THS_CTRL0,
+		     SUN50I_THS_CTRL0_T_ACQ(47) |
+		     SUN50I_THS_CTRL0_T_SAMPLE_PER(479));
+	regmap_write(tmdev->regmap, SUN50I_H6_THS_MFC,
+		     SUN50I_THS_FILTER_EN | SUN50I_THS_FILTER_TYPE(1));
+	regmap_write(tmdev->regmap, SUN50I_H6_THS_PC,
+		     SUN50I_H6_THS_PC_TEMP_PERIOD(28));
+	regmap_write(tmdev->regmap, SUN50I_H6_THS_DIS, val);
+	regmap_write(tmdev->regmap, SUN50I_H6_THS_ENABLE, val);
+
+	return 0;
+}
+
+static const struct ths_thermal_chip sun60i_a733_ths = {
+	.sensor_num = 5,
+	.has_bus_clk_reset = true,
+	.has_gpadc_clk = true,
+	.no_irq = true,
+	.temp_data_base = SUN50I_H6_THS_TEMP_DATA,
+	.calibrate = sun60i_a733_ths_calibrate,
+	.init = sun60i_a733_thermal_init,
+	.irq_ack = sun50i_h6_irq_ack,
+	.calc_temp = sun60i_a733_calc_temp,
+};
+
 static const struct of_device_id of_ths_match[] = {
 	{ .compatible = "allwinner,sun8i-a83t-ths", .data = &sun8i_a83t_ths },
 	{ .compatible = "allwinner,sun8i-h3-ths", .data = &sun8i_h3_ths },
@@ -718,6 +814,7 @@ static const struct of_device_id of_ths_match[] = {
 	{ .compatible = "allwinner,sun50i-h6-ths", .data = &sun50i_h6_ths },
 	{ .compatible = "allwinner,sun20i-d1-ths", .data = &sun20i_d1_ths },
 	{ .compatible = "allwinner,sun50i-h616-ths", .data = &sun50i_h616_ths },
+	{ .compatible = "allwinner,sun60iw2p1-ths", .data = &sun60i_a733_ths },
 	{ /* sentinel */ },
 };
 MODULE_DEVICE_TABLE(of, of_ths_match);
