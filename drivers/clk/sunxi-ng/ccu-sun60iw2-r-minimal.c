@@ -20,7 +20,7 @@
 #include "ccu_reset.h"
 
 static const char * const r_apbs_parents[] = {
-	"dcxo", "rtc32k", "iosc", "pll-peri0-200m", "pll-ref",
+	"dcxo", "rtc32k", "iosc", "pll-peri0-200m", "dcxo",
 };
 
 /* Firmware establishes the parent/rate before Linux probes the R-CCU. */
