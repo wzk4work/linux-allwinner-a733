@@ -67,6 +67,13 @@ static struct ccu_nm pll_ddr_clk = {
 	.m		= _SUNXI_CCU_DIV(20, 3), /* output divider */
 	.min_rate	= 159000000,
 	.max_rate	= 2520000000,
+	.common		= {
+		.reg		= 0x0020,
+		.hw.init	= CLK_HW_INIT("pll-ddr", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 #define SUN60IW2_PLL_PERI0_CTRL_REG   0x00A0
@@ -79,6 +86,13 @@ static struct ccu_nm pll_peri0_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
+	.common		= {
+		.reg		= 0x00A0,
+		.hw.init	= CLK_HW_INIT("pll-peri0", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 static SUNXI_CCU_M(pll_peri0_2x_clk, "pll-peri0-2x",
@@ -113,6 +127,13 @@ static struct ccu_nm pll_peri1_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
+	.common		= {
+		.reg		= 0x00C0,
+		.hw.init	= CLK_HW_INIT("pll-peri1", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 static SUNXI_CCU_M(pll_peri1_2x_clk, "pll-peri1-2x",
@@ -150,6 +171,13 @@ static struct ccu_nm pll_gpu0_clk = {
 	.m		= _SUNXI_CCU_DIV(20, 3), /* output divider */
 	.min_rate	= 159000000,
 	.max_rate	= 2520000000,
+	.common		= {
+		.reg		= 0x00E0,
+		.hw.init	= CLK_HW_INIT("pll-gpu", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 #define SUN60IW2_PLL_VIDEO0_CTRL_REG   0x0120
@@ -162,6 +190,13 @@ static struct ccu_nm pll_video0_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
+	.common		= {
+		.reg		= 0x0120,
+		.hw.init	= CLK_HW_INIT("pll-video0", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 static SUNXI_CCU_M(pll_video0_4x_clk, "pll-video0-4x",
@@ -185,6 +220,13 @@ static struct ccu_nm pll_video1_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
+	.common		= {
+		.reg		= 0x0140,
+		.hw.init	= CLK_HW_INIT("pll-video1", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 static SUNXI_CCU_M(pll_video1_4x_clk, "pll-video1-4x",
@@ -207,6 +249,13 @@ static struct ccu_nm pll_video2_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
+	.common		= {
+		.reg		= 0x0160,
+		.hw.init	= CLK_HW_INIT("pll-video2", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 static SUNXI_CCU_M(pll_video2_4x_clk, "pll-video2-4x",
@@ -230,6 +279,13 @@ static struct ccu_nm pll_ve0_clk = {
 	.m		= _SUNXI_CCU_DIV(20, 3), /* output divider */
 	.min_rate	= 159000000,
 	.max_rate	= 2520000000,
+	.common		= {
+		.reg		= 0x0220,
+		.hw.init	= CLK_HW_INIT("pll-ve0", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 #define SUN60IW2_PLL_VE1_CTRL_REG   0x0240
@@ -243,6 +299,13 @@ static struct ccu_nm pll_ve1_clk = {
 	.m		= _SUNXI_CCU_DIV(20, 3), /* output divider */
 	.min_rate	= 159000000,
 	.max_rate	= 2520000000,
+	.common		= {
+		.reg		= 0x0240,
+		.hw.init	= CLK_HW_INIT("pll-ve1", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 #define SUN60IW2_PLL_AUDIO0_CTRL_REG   0x0260
@@ -282,6 +345,13 @@ static struct ccu_nm pll_audio1_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 75, 129),
 	.min_rate	= 1800000000,
 	.max_rate	= 3096000000,
+	.common		= {
+		.reg		= 0x0280,
+		.hw.init	= CLK_HW_INIT("pll-audio1", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 static SUNXI_CCU_M(pll_audio1_div2_clk, "pll-audio1-div2",
@@ -305,6 +375,13 @@ static struct ccu_nm pll_npu_clk = {
 	.m		= _SUNXI_CCU_DIV(20, 3), /* output divider */
 	.min_rate	= 159000000,
 	.max_rate	= 2520000000,
+	.common		= {
+		.reg		= 0x02A0,
+		.hw.init	= CLK_HW_INIT("pll-npu", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 #define SUN60IW2_PLL_DE_CTRL_REG   0x02E0
@@ -317,6 +394,13 @@ static struct ccu_nm pll_de_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
+	.common		= {
+		.reg		= 0x02E0,
+		.hw.init	= CLK_HW_INIT("pll-de", "pll-ref",
+				&ccu_nm_ops,
+				CLK_SET_RATE_UNGATE |
+				CLK_IGNORE_UNUSED),
+	},
 };
 
 static SUNXI_CCU_M_WITH_GATE(pll_de_4x_clk, "pll-de-4x",
