@@ -937,7 +937,7 @@
 
 		r_ccu: r_ccu@7010000 {
 			compatible = "allwinner,sun60iw2-r-ccu";
-			reg = <0x0 0x07010000 0x0 0x340>;
+			reg = <0x0 0x07010000 0x0 0x320>;
 			#clock-cells = <1>;
 			#reset-cells = <1>;
 		};

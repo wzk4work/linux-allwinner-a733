@@ -23,6 +23,24 @@
 		//enable-active-high;
 	};
 
+	reg_emmc_vcc: emmc-vcc-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "emmc-vcc-3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
+	reg_emmc_vccq: emmc-vccq-1v8 {
+		compatible = "regulator-fixed";
+		regulator-name = "emmc-vccq-1v8";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
 	reg_usb1_vbus: usb1-vbus {
 		compatible = "regulator-fixed";
 		regulator-name = "usb1-vbus";
@@ -1469,11 +1487,8 @@
 	/*cap-hsq;*/
 	/* Conservative first-boot profile; enable high-speed modes after tuning. */
 	max-frequency = <50000000>;
-	/*vmmc-supply = <&reg_cldo3>;*/
-	/*emmc io vol 3.3v*/
-	/*vqmmc-supply = <&reg_aldo1>;*/
-	/*emmc io vol 1.8v*/
-	/*vqmmc-supply = <&reg_cldo1>;*/
+	vmmc-supply = <&reg_emmc_vcc>;
+	vqmmc-supply = <&reg_emmc_vccq>;
 	status = "okay";
 };
 

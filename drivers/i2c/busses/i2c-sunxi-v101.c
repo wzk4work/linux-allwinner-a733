@@ -168,6 +168,7 @@ static int sunxi_v101_probe(struct platform_device *pdev)
 			       sunxi_v101_irq, 0, dev_name(&pdev->dev), i2c);
 	if (ret)
 		goto err_clk;
+	snprintf(i2c->adap.name, sizeof(i2c->adap.name), "sunxi-twi-v101 %s", dev_name(&pdev->dev));
 	i2c->adap.owner = THIS_MODULE;
 	i2c->adap.algo = &sunxi_v101_algo;
 	i2c->adap.timeout = HZ;
