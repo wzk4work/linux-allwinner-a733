@@ -45,6 +45,7 @@ static struct clk_hw_onecell_data sun60iw2_r_hw_clks = {
 		[CLK_R_TWI0] = &r_twi0_clk.common.hw,
 		[CLK_R_TWI1] = &r_twi1_clk.common.hw,
 		[CLK_R_TWI2] = &r_twi2_clk.common.hw,
+		[CLK_R_NUMBER - 1] = NULL,
 	},
 	.num = CLK_R_NUMBER,
 };

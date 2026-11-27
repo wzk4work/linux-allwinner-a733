@@ -2545,7 +2545,7 @@ static const struct sunxi_desc_pin sun60iw2_pins[] = {
 };
 
 static const unsigned int sun60iw2_irq_bank_map[] = {
-	1, 2, 3, 4, 5, 6, 7,
+	1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
 };
 
 static const struct sunxi_pinctrl_desc sun60iw2_pinctrl_data = {
@@ -2557,7 +2557,7 @@ static const struct sunxi_pinctrl_desc sun60iw2_pinctrl_data = {
 
 static int sun60iw2_pinctrl_probe(struct platform_device *pdev)
 {
-	return sunxi_pinctrl_init(pdev, &sun60iw2_pinctrl_data);
+	return sunxi_pinctrl_init_with_flags(pdev, &sun60iw2_pinctrl_data, SUNXI_PINCTRL_SUN60I_REG_LAYOUT);
 }
 
 static struct of_device_id sun60iw2_pinctrl_match[] = {

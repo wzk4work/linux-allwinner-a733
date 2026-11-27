@@ -229,7 +229,7 @@ static const struct sunxi_pinctrl_desc sun60iw2_r_pinctrl_data = {
 
 static int sun60iw2_r_pinctrl_probe(struct platform_device *pdev)
 {
-	return sunxi_pinctrl_init(pdev, &sun60iw2_r_pinctrl_data);
+	return sunxi_pinctrl_init_with_flags(pdev, &sun60iw2_r_pinctrl_data, SUNXI_PINCTRL_NEW_REG_LAYOUT);
 }
 
 static struct of_device_id sun60iw2_r_pinctrl_match[] = {
