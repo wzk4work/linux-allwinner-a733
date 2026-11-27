@@ -190,7 +190,8 @@ static const struct clk_hw *pll_peri0_150m_hws[] = {
 };
 static SUNXI_CCU_M_HWS_WITH_GATE(gmac0_phy_clk, "gmac0-phy", pll_peri0_150m_hws,
 				 0x1410, 0, 5, BIT(31), 0);
-static SUNXI_CCU_GATE_DATA(gmac0_clk, "gmac0", hosc, 0x141c, BIT(0), 0);
+static const struct clk_hw *ahb_hws[] = { &ahb_clk.common.hw };
+static SUNXI_CCU_GATE_HWS(gmac0_clk, "gmac0", ahb_hws, 0x141c, BIT(0), 0);
 
 static struct ccu_common *sun60iw2_ccu_clks[] = {
 	&pll_peri0_clk.common,
