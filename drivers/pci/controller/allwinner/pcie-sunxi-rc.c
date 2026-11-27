@@ -27,6 +27,7 @@
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/msi.h>
+#include <linux/irqchip/irq-msi-lib.h>
 #include <linux/of_address.h>
 #include <linux/of_pci.h>
 #include <linux/pci.h>
@@ -78,13 +79,6 @@ static void sunxi_msi_top_irq_ack(struct irq_data *d)
 	/* NULL */
 }
 
-static struct irq_chip sunxi_msi_top_chip = {
-	.name	     = "SUNXI-PCIe-MSI",
-	.irq_ack     = sunxi_msi_top_irq_ack,
-	.irq_mask    = pci_msi_mask_irq,
-	.irq_unmask  = pci_msi_unmask_irq,
-};
-
 static int sunxi_msi_set_affinity(struct irq_data *d, const struct cpumask *mask, bool force)
 {
 	return -EINVAL;
@@ -109,7 +103,8 @@ static void sunxi_compose_msi_msg(struct irq_data *data, struct msi_msg *msg)
  */
 static struct irq_chip sunxi_msi_bottom_chip = {
 	.name			= "SUNXI MSI",
-	.irq_set_affinity 	= sunxi_msi_set_affinity,
+	.irq_ack		= sunxi_msi_top_irq_ack,
+	.irq_set_affinity	= sunxi_msi_set_affinity,
 	.irq_compose_msi_msg	= sunxi_compose_msi_msg,
 };
 
@@ -121,9 +116,7 @@ static int sunxi_msi_domain_alloc(struct irq_domain *domain, unsigned int virq,
 	unsigned long flags;
 
 	raw_spin_lock_irqsave(&pp->lock, flags);
-
 	hwirq = bitmap_find_free_region(pp->msi_map, INT_PCI_MSI_NR, order_base_2(nr_irqs));
-
 	raw_spin_unlock_irqrestore(&pp->lock, flags);
 
 	if (unlikely(hwirq < 0)) {
@@ -147,9 +140,7 @@ static void sunxi_msi_domain_free(struct irq_domain *domain, unsigned int virq,
 	unsigned long flags;
 
 	raw_spin_lock_irqsave(&pp->lock, flags);
-
 	bitmap_release_region(pp->msi_map, d->hwirq, order_base_2(nr_irqs));
-
 	raw_spin_unlock_irqrestore(&pp->lock, flags);
 }
 
@@ -158,37 +149,46 @@ static const struct irq_domain_ops sunxi_msi_domain_ops = {
 	.free	= sunxi_msi_domain_free,
 };
 
-static struct msi_domain_info sunxi_msi_info = {
-	.flags	= (MSI_FLAG_USE_DEF_DOM_OPS | MSI_FLAG_USE_DEF_CHIP_OPS | MSI_FLAG_MULTI_PCI_MSI),
-	.chip	= &sunxi_msi_top_chip,
+#define SUNXI_MSI_FLAGS_REQUIRED (MSI_FLAG_USE_DEF_DOM_OPS |	\
+				  MSI_FLAG_USE_DEF_CHIP_OPS |	\
+				  MSI_FLAG_NO_AFFINITY)
+
+#define SUNXI_MSI_FLAGS_SUPPORTED (MSI_GENERIC_FLAGS_MASK |	\
+				   MSI_FLAG_MULTI_PCI_MSI)
+
+static const struct msi_parent_ops sunxi_msi_parent_ops = {
+	.required_flags		= SUNXI_MSI_FLAGS_REQUIRED,
+	.supported_flags	= SUNXI_MSI_FLAGS_SUPPORTED,
+	.bus_select_token	= DOMAIN_BUS_PCI_MSI,
+	.chip_flags		= MSI_CHIP_FLAG_SET_ACK,
+	.prefix			= "SUNXI-",
+	.init_dev_msi_info	= msi_lib_init_dev_msi_info,
 };
 
 static int sunxi_allocate_msi_domains(struct sunxi_pcie_port *pp)
 {
-	struct fwnode_handle *fwnode = dev_fwnode(pp->dev);
+	struct irq_domain_info info = {
+		.fwnode		= dev_fwnode(pp->dev),
+		.ops		= &sunxi_msi_domain_ops,
+		.host_data	= pp,
+		.size		= INT_PCI_MSI_NR,
+	};
 
-	pp->irq_domain = irq_domain_create_linear(fwnode, INT_PCI_MSI_NR,
-							  &sunxi_msi_domain_ops, pp);
+	pp->irq_domain = msi_create_parent_irq_domain(&info, &sunxi_msi_parent_ops);
 	if (!pp->irq_domain) {
-		sunxi_err(pp->dev, "failed to create IRQ domain\n");
+		sunxi_err(pp->dev, "failed to create MSI parent domain\n");
 		return -ENOMEM;
 	}
-	irq_domain_update_bus_token(pp->irq_domain, DOMAIN_BUS_NEXUS);
-
-	pp->msi_domain = msi_create_irq_domain(fwnode, &sunxi_msi_info, pp->irq_domain);
-	if (!pp->msi_domain) {
-		sunxi_err(pp->dev, "failed to create MSI domain\n");
-		irq_domain_remove(pp->irq_domain);
-		return -ENOMEM;
-	}
-
+	pp->msi_domain = NULL;
 	return 0;
 }
 
 static void sunxi_free_msi_domains(struct sunxi_pcie_port *pp)
 {
-	irq_domain_remove(pp->msi_domain);
-	irq_domain_remove(pp->irq_domain);
+	if (pp->msi_domain)
+		irq_domain_remove(pp->msi_domain);
+	if (pp->irq_domain)
+		irq_domain_remove(pp->irq_domain);
 }
 
 static int sunxi_pcie_msi_init(struct sunxi_pcie_port *pp)
