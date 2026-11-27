@@ -2369,33 +2369,48 @@
 			status = "disabled";
 		};
 
+		usb2_phy0: usb2-phy@4101800 {
+			compatible = "allwinner,sun60i-a733-usb2-phy";
+			reg = <0x0 0x04101000 0x0 0x1000>,
+			      <0x0 0x04100000 0x0 0x1000>;
+			clocks = <&ccu CLK_USB_REF>, <&ccu CLK_USB_SYS_AHB_GATE>, <&ccu CLK_MSI_LITE2>;
+			clock-names = "hosc", "usb_sys_ahb", "msi_lite";
+			resets = <&ccu RST_USB_0_PHY_RSTN>;
+			reset-names = "phy";
+			#phy-cells = <0>;
+			status = "okay";
+		};
+
+		usb2_phy1: usb2-phy@4200800 {
+			compatible = "allwinner,sun60i-a733-usb2-phy";
+			reg = <0x0 0x04200000 0x0 0x1000>;
+			clocks = <&ccu CLK_USB_REF>, <&ccu CLK_USB_SYS_AHB_GATE>, <&ccu CLK_MSI_LITE2>;
+			clock-names = "hosc", "usb_sys_ahb", "msi_lite";
+			resets = <&ccu RST_USB_1_PHY_RSTN>;
+			reset-names = "phy";
+			#phy-cells = <0>;
+			status = "okay";
+		};
+
 		ehci0:ehci0-controller@4101000 {
-			compatible = "allwinner,sunxi-ehci0";
-			reg = <0x0 0x04101000 0x0 0xFFF>,  /*hci0 base*/
-			      <0x0 0x00000000 0x0 0x100>,  /*sram base*/
-			      <0x0 0x04100000 0x0 0x1000>; /*otg base*/
+			compatible = "generic-ehci";
+			reg = <0x0 0x04101000 0x0 0x100>;
 			interrupts = <GIC_SPI 157 IRQ_TYPE_LEVEL_HIGH>;
-			clocks = <&ccu CLK_USB_REF>, <&ccu CLK_USB0_EHCI>,
-				 <&ccu CLK_USB_SYS_AHB_GATE>, <&ccu CLK_MSI_LITE2>;
-			clock-names = "hosc", "bus_hci", "usb_sys_ahb", "msi_lite";
-			resets = <&ccu RST_USB_0_EHCI>, <&ccu RST_USB_0_PHY_RSTN>;
-			reset-names = "hci", "phy";
-			hci_ctrl_no = <0>;
+			clocks = <&ccu CLK_USB0_EHCI>, <&ccu CLK_USB_SYS_AHB_GATE>, <&ccu CLK_MSI_LITE2>;
+			resets = <&ccu RST_USB_0_EHCI>;
+			phys = <&usb2_phy0>;
+			phy-names = "usb";
 			status = "disabled";
 		};
 
 		ohci0:ohci0-controller@4101400 {
-			compatible = "allwinner,sunxi-ohci0";
-			reg = <0x0 0x04101400 0x0 0xFFF>,  /*hci0 base*/
-			      <0x0 0x00000000 0x0 0x100>,  /*sram base*/
-			      <0x0 0x04100000 0x0 0x1000>; /*otg base*/
+			compatible = "generic-ohci";
+			reg = <0x0 0x04101400 0x0 0x100>;
 			interrupts = <GIC_SPI 158 IRQ_TYPE_LEVEL_HIGH>;
-			clocks = <&ccu CLK_USB_REF>, <&ccu CLK_USB0_OHCI>, <&ccu CLK_USB>,
-				 <&ccu CLK_USB_SYS_AHB_GATE>, <&ccu CLK_MSI_LITE2>;
-			clock-names = "hosc", "bus_hci", "ohci", "usb_sys_ahb", "msi_lite";
-			resets = <&ccu RST_USB_0_OHCI>, <&ccu RST_USB_0_PHY_RSTN>;
-			reset-names = "hci", "phy";
-			hci_ctrl_no = <0>;
+			clocks = <&ccu CLK_USB0_OHCI>, <&ccu CLK_USB>, <&ccu CLK_USB_SYS_AHB_GATE>, <&ccu CLK_MSI_LITE2>;
+			resets = <&ccu RST_USB_0_OHCI>;
+			phys = <&usb2_phy0>;
+			phy-names = "usb";
 			status = "disabled";
 		};
 
@@ -2403,37 +2418,28 @@
 			device_type = "usbc1";
 			reg = <0x0 0x11 0x0 0x1000>;
 			usb_regulator_io = "nocare";
-			usb_wakeup_suspend = <0>;
-			status = "disabled";
+			status = "okay";
 		};
 
 		ehci1: ehci1-controller@4200000 {
-			compatible = "allwinner,sunxi-ehci1";
-			reg = <0x0 0x04200000 0x0 0xFFF>,  /*ehci1 base*/
-			      <0x0 0x00000000 0x0 0x100>,  /*sram base*/
-			      <0x0 0x04100000 0x0 0x1000>; /*otg base*/
+			compatible = "generic-ehci";
+			reg = <0x0 0x04200000 0x0 0x100>;
 			interrupts = <GIC_SPI 159 IRQ_TYPE_LEVEL_HIGH>;
-			clocks = <&ccu CLK_USB_REF>, <&ccu CLK_USB1_EHCI>,
-				 <&ccu CLK_USB_SYS_AHB_GATE>, <&ccu CLK_MSI_LITE2>;
-			clock-names = "hosc", "bus_hci", "usb_sys_ahb", "msi_lite";
-			resets = <&ccu RST_USB_1_EHCI>, <&ccu RST_USB_1_PHY_RSTN>;
-			reset-names = "hci", "phy";
-			hci_ctrl_no = <1>;
+			clocks = <&ccu CLK_USB1_EHCI>, <&ccu CLK_USB_SYS_AHB_GATE>, <&ccu CLK_MSI_LITE2>;
+			resets = <&ccu RST_USB_1_EHCI>;
+			phys = <&usb2_phy1>;
+			phy-names = "usb";
 			status = "disabled";
 		};
 
 		ohci1: ohci1-controller@4200400 {
-			compatible = "allwinner,sunxi-ohci1";
-			reg = <0x0 0x04200400 0x0 0xFFF>,  /*ohci1 base*/
-			      <0x0 0x00000000 0x0 0x100>,  /*sram base*/
-			      <0x0 0x04100000 0x0 0x1000>; /*otg base*/
+			compatible = "generic-ohci";
+			reg = <0x0 0x04200400 0x0 0x100>;
 			interrupts = <GIC_SPI 160 IRQ_TYPE_LEVEL_HIGH>;
-			clocks = <&ccu CLK_USB_REF>, <&ccu CLK_USB1_OHCI>, <&ccu CLK_USB1>,
-				 <&ccu CLK_USB_SYS_AHB_GATE>, <&ccu CLK_MSI_LITE2>;
-			clock-names = "hosc", "bus_hci", "ohci", "usb_sys_ahb", "msi_lite";
-			resets = <&ccu RST_USB_1_OHCI>, <&ccu RST_USB_1_PHY_RSTN>;
-			reset-names = "hci", "phy";
-			hci_ctrl_no = <1>;
+			clocks = <&ccu CLK_USB1_OHCI>, <&ccu CLK_USB1>, <&ccu CLK_USB_SYS_AHB_GATE>, <&ccu CLK_MSI_LITE2>;
+			resets = <&ccu RST_USB_1_OHCI>;
+			phys = <&usb2_phy1>;
+			phy-names = "usb";
 			status = "disabled";
 		};
 

@@ -2427,7 +2427,7 @@
 
 /*Disable soc rtc*/
 &rtc {
-	status = "disabled";
+	status = "okay";
 };
 
 &s_twi1 {
@@ -3847,3 +3847,44 @@
        status = "okay";
 };
 
+
+/ {
+	reg_sdc0_vcc: regulator-sdc0-vcc {
+		compatible = "regulator-fixed";
+		regulator-name = "sdc0-vcc-3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+
+	wlan_pwrseq: wlan-pwrseq {
+		compatible = "mmc-pwrseq-simple";
+		reset-gpios = <&r_pio PM 1 GPIO_ACTIVE_LOW>;
+		post-power-on-delay-ms = <200>;
+	};
+};
+
+&reg_cldo1 {
+	regulator-always-on;
+};
+
+&sdc0 {
+	vmmc-supply = <&reg_sdc0_vcc>;
+	vqmmc-supply = <&reg_sdc0_vcc>;
+};
+
+&sdc1 {
+	non-removable;
+	mmc-pwrseq = <&wlan_pwrseq>;
+	vmmc-supply = <&reg_bldo5>;
+	vqmmc-supply = <&reg_cldo1>;
+};
+
+&usb2_phy0 {
+	vbus-supply = <&reg_usb0_vbus>;
+};
+
+&usb2_phy1 {
+	vbus-supply = <&reg_usb0_vbus>;
+};

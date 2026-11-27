@@ -235,3 +235,10 @@ config USB_DWC3_GOOGLE
 	  module will be called dwc3-google.ko.
 
 endif
+
+config USB_DWC3_SUNXI_SIMPLE
+	tristate "Allwinner A733 DWC3 glue driver"
+	depends on ARCH_SUNXI && OF
+	default USB_DWC3
+	help
+	  Simple glue driver for Allwinner A733 usbc2/xhci2 DWC3 controller.

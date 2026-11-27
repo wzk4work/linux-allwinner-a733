@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0
+config PCIE_SUNXI_RC
+	tristate "Allwinner A733 PCIe Root Complex controller"
+	depends on ARCH_SUNXI && OF && PCI && PCI_MSI
+	select GENERIC_PHY
+	help
+	  Enable Allwinner A733 (sun60iw2) PCIe v300 Root Complex support.

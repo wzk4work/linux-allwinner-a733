@@ -57,3 +57,24 @@ config PHY_SUN50I_USB3
 	  part of Allwinner H6 SoC.
 
 	  This driver controls each individual USB 2+3 host PHY combo.
+
+config PHY_SUNXI_CADENCE_COMBO
+	tristate "Allwinner A733 Cadence Combo PHY driver"
+	depends on ARCH_SUNXI && OF
+	select GENERIC_PHY
+	help
+	  Enable Allwinner A733 SerDes Cadence Combo PHY for USB3/PCIe/DP.
+
+config PHY_SUNXI_U2PLAT
+	tristate "Allwinner A733 DWC3 USB2 Platform PHY driver"
+	depends on ARCH_SUNXI && OF
+	select GENERIC_PHY
+	help
+	  Enable Allwinner A733 USB2 PHY for DWC3/xHCI2.
+
+config PHY_SUN60I_USB2
+	tristate "Allwinner A733 USB 2.0 Host PHY driver"
+	depends on ARCH_SUNXI && OF
+	select GENERIC_PHY
+	help
+	  Enable Allwinner A733 USB 2.0 Host PHY for EHCI/OHCI.
