@@ -18,7 +18,7 @@
 #include "sun60iw2p1-cpu-vf.dtsi"
 / {
 	model = "sun60iw2";
-	interrupt-parent = <&wakeupgen>;
+	interrupt-parent = <&gic>;
 	#address-cells = <2>;
 	#size-cells = <2>;
 
@@ -406,7 +406,7 @@
 	};
 
 	nmi_intc: intc-nmi@7010320 {
-		compatible = "allwinner,sun8i-nmi";
+		compatible = "allwinner,sun9i-a80-nmi", "allwinner,sun8i-nmi";
 		interrupt-parent = <&gic>;
 		#interrupt-cells = <2>;
 		#address-cells = <0>;

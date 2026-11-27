@@ -1255,9 +1255,6 @@
 };
 
 &uart0 {
-	pinctrl-names = "default", "sleep";
-	pinctrl-0 = <&uart0_pins_active>;
-	pinctrl-1 = <&uart0_pins_sleep>;
 	status = "okay";
 };
 
