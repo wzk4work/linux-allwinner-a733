@@ -102,6 +102,48 @@ static int sun55i_gmac200_set_syscon(struct device *dev,
 	return 0;
 }
 
+static int sun60i_gmac210_set_glue(struct platform_device *pdev,
+				   struct plat_stmmacenet_data *plat)
+{
+	struct device *dev = &pdev->dev;
+	struct device_node *node = dev->of_node;
+	void __iomem *glue;
+	u32 tx_delay = 0, rx_delay = 0, reg = 0;
+
+	glue = devm_platform_ioremap_resource(pdev, 1);
+	if (IS_ERR(glue))
+		return PTR_ERR(glue);
+
+	of_property_read_u32(node, "tx-delay", &tx_delay);
+	of_property_read_u32(node, "rx-delay", &rx_delay);
+
+	reg |= FIELD_PREP(SYSCON_ETXDC_MASK, tx_delay & 0x7);
+	reg |= FIELD_PREP(SYSCON_ERXDC_MASK, rx_delay & 0x1f);
+
+	switch (plat->phy_interface) {
+	case PHY_INTERFACE_MODE_RGMII:
+	case PHY_INTERFACE_MODE_RGMII_ID:
+	case PHY_INTERFACE_MODE_RGMII_RXID:
+	case PHY_INTERFACE_MODE_RGMII_TXID:
+		reg |= SYSCON_EPIT;
+		reg |= of_property_read_bool(node, "aw,rgmii-clk-ext") ?
+		       SYSCON_ETCS_EXT_GMII : SYSCON_ETCS_INT_GMII;
+		break;
+	case PHY_INTERFACE_MODE_RMII:
+		reg |= SYSCON_RMII_EN;
+		break;
+	default:
+		break;
+	}
+
+	if (of_property_read_bool(node, "aw,soc-phy-clk-en"))
+		reg |= BIT(16);
+
+	writel(reg, glue);
+	dev_info(dev, "sun60i-gmac210 glue configured: %#010x\n", reg);
+	return 0;
+}
+
 static int sun55i_gmac200_probe(struct platform_device *pdev)
 {
 	struct plat_stmmacenet_data *plat_dat;
@@ -122,24 +164,44 @@ static int sun55i_gmac200_probe(struct platform_device *pdev)
 	plat_dat->flags |= STMMAC_FLAG_SPH_DISABLE;
 	plat_dat->host_dma_width = 32;
 
-	ret = sun55i_gmac200_set_syscon(dev, plat_dat);
-	if (ret)
-		return ret;
+	if (of_device_is_compatible(dev->of_node, "allwinner,sunxi-gmac-210")) {
+		ret = sun60i_gmac210_set_glue(pdev, plat_dat);
+		if (ret)
+			return ret;
 
-	clk = devm_clk_get_enabled(dev, "mbus");
-	if (IS_ERR(clk))
-		return dev_err_probe(dev, PTR_ERR(clk),
-				     "Failed to get or enable MBUS clock\n");
+		clk = devm_clk_get_optional_enabled(dev, "phy");
+		if (IS_ERR(clk))
+			return dev_err_probe(dev, PTR_ERR(clk),
+					     "Failed to get or enable PHY clock\n");
 
-	ret = devm_regulator_get_enable_optional(dev, "phy");
-	if (ret)
-		return dev_err_probe(dev, ret, "Failed to get or enable PHY supply\n");
+		ret = devm_regulator_get_enable_optional(dev, "dwmac3v3");
+		if (ret)
+			return dev_err_probe(dev, ret, "Failed to enable dwmac3v3 supply\n");
+
+		ret = devm_regulator_get_enable_optional(dev, "phy3v3");
+		if (ret)
+			return dev_err_probe(dev, ret, "Failed to enable phy3v3 supply\n");
+	} else {
+		ret = sun55i_gmac200_set_syscon(dev, plat_dat);
+		if (ret)
+			return ret;
+
+		clk = devm_clk_get_enabled(dev, "mbus");
+		if (IS_ERR(clk))
+			return dev_err_probe(dev, PTR_ERR(clk),
+					     "Failed to get or enable MBUS clock\n");
+
+		ret = devm_regulator_get_enable_optional(dev, "phy");
+		if (ret)
+			return dev_err_probe(dev, ret, "Failed to get or enable PHY supply\n");
+	}
 
 	return devm_stmmac_pltfr_probe(pdev, plat_dat, &stmmac_res);
 }
 
 static const struct of_device_id sun55i_gmac200_match[] = {
 	{ .compatible = "allwinner,sun55i-a523-gmac200" },
+	{ .compatible = "allwinner,sunxi-gmac-210" },
 	{ }
 };
 MODULE_DEVICE_TABLE(of, sun55i_gmac200_match);

@@ -805,6 +805,7 @@ static const struct i2c_algorithm mv64xxx_i2c_algo = {
 static const struct of_device_id mv64xxx_i2c_of_match_table[] = {
 	{ .compatible = "allwinner,sun4i-a10-i2c", .data = &mv64xxx_i2c_regs_sun4i},
 	{ .compatible = "allwinner,sun6i-a31-i2c", .data = &mv64xxx_i2c_regs_sun4i},
+	{ .compatible = "allwinner,sunxi-twi-v101", .data = &mv64xxx_i2c_regs_sun4i},
 	{ .compatible = "marvell,mv64xxx-i2c", .data = &mv64xxx_i2c_regs_mv64xxx},
 	{ .compatible = "marvell,mv78230-i2c", .data = &mv64xxx_i2c_regs_mv64xxx},
 	{ .compatible = "marvell,mv78230-a0-i2c", .data = &mv64xxx_i2c_regs_mv64xxx},
@@ -870,7 +871,8 @@ mv64xxx_of_config(struct mv64xxx_i2c_data *drv_data,
 		bus_freq = I2C_MAX_STANDARD_MODE_FREQ; /* 100kHz by default */
 
 	if (of_device_is_compatible(np, "allwinner,sun4i-a10-i2c") ||
-	    of_device_is_compatible(np, "allwinner,sun6i-a31-i2c"))
+	    of_device_is_compatible(np, "allwinner,sun6i-a31-i2c") ||
+	    of_device_is_compatible(np, "allwinner,sunxi-twi-v101"))
 		drv_data->clk_n_base_0 = true;
 
 	if (!mv64xxx_find_baud_factors(drv_data, bus_freq, tclk)) {
@@ -913,7 +915,8 @@ mv64xxx_of_config(struct mv64xxx_i2c_data *drv_data,
 			drv_data->errata_delay = true;
 	}
 
-	if (of_device_is_compatible(np, "allwinner,sun6i-a31-i2c"))
+	if (of_device_is_compatible(np, "allwinner,sun6i-a31-i2c") ||
+	    of_device_is_compatible(np, "allwinner,sunxi-twi-v101"))
 		drv_data->irq_clear_inverted = true;
 
 out:

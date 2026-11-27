@@ -176,6 +176,22 @@ SUNXI_CCU_GATE_DATA(twi10_clk, "twi10", hosc, 0x0ea8, BIT(0), 0);
 SUNXI_CCU_GATE_DATA(twi11_clk, "twi11", hosc, 0x0eac, BIT(0), 0);
 SUNXI_CCU_GATE_DATA(twi12_clk, "twi12", hosc, 0x0eb0, BIT(0), 0);
 
+
+/* GMAC0 clocks for Gigabit Ethernet bring-up. */
+static SUNXI_CCU_GATE_DATA_WITH_KEY(gmac0_mbus_clk, "gmac0-mclk", hosc,
+				    0x05e4, 0x40302, BIT(11), 0);
+static const char * const gmac_ptp_parents[] = {
+	"sys24M", "pll-peri0-200m", "dcxo",
+};
+static SUNXI_CCU_M_WITH_MUX_GATE(gmac_ptp_clk, "gmac-ptp", gmac_ptp_parents,
+				 0x1400, 0, 5, 24, 3, BIT(31), 0);
+static const struct clk_hw *pll_peri0_150m_hws[] = {
+	&pll_peri0_150m_clk.hw,
+};
+static SUNXI_CCU_M_HWS_WITH_GATE(gmac0_phy_clk, "gmac0-phy", pll_peri0_150m_hws,
+				 0x1410, 0, 5, BIT(31), 0);
+static SUNXI_CCU_GATE_DATA(gmac0_clk, "gmac0", hosc, 0x141c, BIT(0), 0);
+
 static struct ccu_common *sun60iw2_ccu_clks[] = {
 	&pll_peri0_clk.common,
 	&pll_peri0_2x_clk.common, &pll_peri0_800m_clk.common,
@@ -194,6 +210,8 @@ static struct ccu_common *sun60iw2_ccu_clks[] = {
 	&twi6_clk.common, &twi7_clk.common, &twi8_clk.common,
 	&twi9_clk.common, &twi10_clk.common, &twi11_clk.common,
 	&twi12_clk.common,
+	&gmac0_mbus_clk.common, &gmac_ptp_clk.common,
+	&gmac0_phy_clk.common, &gmac0_clk.common,
 };
 
 static struct clk_hw_onecell_data sun60iw2_hw_clks = {
@@ -243,6 +261,10 @@ static struct clk_hw_onecell_data sun60iw2_hw_clks = {
 		[CLK_TWI10] = &twi10_clk.common.hw,
 		[CLK_TWI11] = &twi11_clk.common.hw,
 		[CLK_TWI12] = &twi12_clk.common.hw,
+		[CLK_GMAC0_MBUS] = &gmac0_mbus_clk.common.hw,
+		[CLK_GMAC_PTP] = &gmac_ptp_clk.common.hw,
+		[CLK_GMAC0_PHY] = &gmac0_phy_clk.common.hw,
+		[CLK_GMAC0] = &gmac0_clk.common.hw,
 		[CLK_MAX_NO - 1] = NULL,
 	},
 	.num = CLK_MAX_NO,
@@ -265,6 +287,8 @@ static const struct ccu_reset_map sun60iw2_ccu_resets[] = {
 	[RST_BUS_TWI10] = { 0x0ea8, BIT(16) },
 	[RST_BUS_TWI11] = { 0x0eac, BIT(16) },
 	[RST_BUS_TWI12] = { 0x0eb0, BIT(16) },
+	[RST_BUS_GMAC0_AXI] = { 0x141c, BIT(17) },
+	[RST_BUS_GMAC0] = { 0x141c, BIT(16) },
 };
 
 static const struct sunxi_ccu_desc sun60iw2_ccu_desc = {
