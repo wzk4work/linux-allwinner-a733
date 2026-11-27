@@ -57,12 +57,23 @@ static void ccu_nm_disable(struct clk_hw *hw)
 {
 	struct ccu_nm *nm = hw_to_ccu_nm(hw);
 
-	return ccu_gate_helper_disable(&nm->common, nm->enable);
+	return ccu_gate_helper_disable(&nm->common,
+				       nm->output | nm->enable |
+				       nm->lock_enable | nm->ldo_en);
 }
 
 static int ccu_nm_enable(struct clk_hw *hw)
 {
 	struct ccu_nm *nm = hw_to_ccu_nm(hw);
+
+	if (nm->ldo_en || nm->lock_enable || nm->output) {
+		ccu_gate_helper_enable(&nm->common,
+				       nm->enable | nm->lock_enable | nm->ldo_en);
+		ccu_helper_wait_for_lock(&nm->common, nm->lock);
+		if (nm->output)
+			ccu_gate_helper_enable(&nm->common, nm->output);
+		return 0;
+	}
 
 	return ccu_gate_helper_enable(&nm->common, nm->enable);
 }
@@ -214,16 +225,22 @@ static int ccu_nm_set_rate(struct clk_hw *hw, unsigned long rate,
 	spin_lock_irqsave(nm->common.lock, flags);
 
 	reg = readl(nm->common.base + nm->common.reg);
+	if (nm->output)
+		reg &= ~nm->output;
 	reg &= ~GENMASK(nm->n.width + nm->n.shift - 1, nm->n.shift);
 	reg &= ~GENMASK(nm->m.width + nm->m.shift - 1, nm->m.shift);
 
 	reg |= (_nm.n - nm->n.offset) << nm->n.shift;
 	reg |= (_nm.m - nm->m.offset) << nm->m.shift;
+	reg |= nm->ldo_en | nm->lock_enable;
 	writel(reg, nm->common.base + nm->common.reg);
 
 	spin_unlock_irqrestore(nm->common.lock, flags);
 
 	ccu_helper_wait_for_lock(&nm->common, nm->lock);
+
+	if (nm->output)
+		ccu_gate_helper_enable(&nm->common, nm->output);
 
 	return 0;
 }

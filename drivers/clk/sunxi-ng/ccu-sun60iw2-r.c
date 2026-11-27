@@ -18,6 +18,7 @@
 #include "ccu_nm.h"
 
 #include "ccu-sun60iw2-r.h"
+#include "ccu-sun60iw2-compat.h"
 
 #define SUNXI_R_CCU_VERSION	"0.5.6"
 
@@ -331,32 +332,24 @@ static const struct sunxi_ccu_desc sun60iw2_r_ccu_desc = {
 
 static int sun60iw2_r_ccu_probe(struct platform_device *pdev)
 {
-	int ret;
 	struct resource *res;
-	struct device *dev = &pdev->dev;
 	void __iomem *reg;
+	int ret;
 
 	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
-	if (!res) {
-		dev_err(dev, "Fail to get IORESOURCE_MEM\n");
+	if (!res)
 		return -EINVAL;
-	}
 
-	reg = devm_ioremap(dev, res->start, resource_size(res));
-	if (IS_ERR(reg)) {
-		dev_err(dev, "Fail to map IO resource\n");
-		return PTR_ERR(reg);
-	}
+	reg = devm_ioremap(&pdev->dev, res->start, resource_size(res));
+	if (!reg)
+		return -ENOMEM;
 
-	ret = sunxi_ccu_probe(pdev->dev.of_node, reg, &sun60iw2_r_ccu_desc);
+	ret = devm_sunxi_ccu_probe(&pdev->dev, reg, &sun60iw2_r_ccu_desc);
 	if (ret)
 		return ret;
 
-	sunxi_ccu_sleep_init(reg, sun60iw2_r_ccu_clks,
-			ARRAY_SIZE(sun60iw2_r_ccu_clks),
-			NULL, 0);
-
-	sunxi_info(NULL, "sunxi ccu driver version: %s\n", SUNXI_R_CCU_VERSION);
+	dev_info(&pdev->dev, "sun60iw2 full R-CCU probed (%zu clocks, %zu resets)\n",
+		 sun60iw2_r_ccu_desc.num_ccu_clks, sun60iw2_r_ccu_desc.num_resets);
 	return 0;
 }
 
@@ -364,6 +357,7 @@ static const struct of_device_id sun60iw2_r_ccu_ids[] = {
 	{ .compatible = "allwinner,sun60iw2-r-ccu" },
 	{ }
 };
+MODULE_DEVICE_TABLE(of, sun60iw2_r_ccu_ids);
 
 static struct platform_driver sun60iw2_r_ccu_driver = {
 	.probe	= sun60iw2_r_ccu_probe,
@@ -375,23 +369,10 @@ static struct platform_driver sun60iw2_r_ccu_driver = {
 
 static int __init sun60iw2_r_ccu_init(void)
 {
-	int err;
-
-	err = platform_driver_register(&sun60iw2_r_ccu_driver);
-	if (err)
-		pr_err("register ccu sun60iw2 r failed\n");
-
-	return err;
+	return platform_driver_register(&sun60iw2_r_ccu_driver);
 }
-
 core_initcall(sun60iw2_r_ccu_init);
 
-static void __exit sun60iw2_r_ccu_exit(void)
-{
-	platform_driver_unregister(&sun60iw2_r_ccu_driver);
-}
-module_exit(sun60iw2_r_ccu_exit);
-
-MODULE_AUTHOR("rengaomin<rengaomin@allwinnertech.com>");
-MODULE_LICENSE("GPL v2");
-MODULE_VERSION(SUNXI_R_CCU_VERSION);
+MODULE_IMPORT_NS("SUNXI_CCU");
+MODULE_DESCRIPTION("Allwinner sun60iw2 full R-CCU driver");
+MODULE_LICENSE("GPL");

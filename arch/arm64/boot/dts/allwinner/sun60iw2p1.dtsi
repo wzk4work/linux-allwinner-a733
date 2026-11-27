@@ -742,60 +742,11 @@
 		};
 	};
 
-	pck: pck-600@7060000 {
-		compatible = "allwinner,sun60iw2-pck", "syscon", "simple-mfd";
-		reg = <0x0 0x07060000 0x0 0xB000>;
-
-		pd: power-controller {
-			compatible = "allwinner,sun60iw2-pck-600";
-			clocks = <&r_ccu CLK_R_PPU>;
-			clock-names = "pck";
-			#power-domain-cells = <1>;
-			#address-cells = <1>;
-			#size-cells = <0>;
-
-			pd_vi@SUN60IW2_PCK_VI {
-				reg = <SUN60IW2_PCK_VI>;
-			};
-			pd_ve_dec@SUN60IW2_PCK_VE_DEC {
-				reg = <SUN60IW2_PCK_VE_DEC>;
-			};
-			pd_ve_enc@SUN60IW2_PCK_VE_ENC {
-				reg = <SUN60IW2_PCK_VE_ENC>;
-			};
-			pd_gpu_top@SUN60IW2_PCK_GPU_TOP {
-				reg = <SUN60IW2_PCK_GPU_TOP>;
-			};
-			/*
-			pd_gpu_core@SUN60IW2_PCK_GPU_CORE {
-				reg = <SUN60IW2_PCK_GPU_CORE>;
-			};
-			*/
-
-			pd_pcie@SUN60IW2_PCK_PCIE {
-				reg = <SUN60IW2_PCK_PCIE>;
-			};
-
-			pd_npu@SUN60IW2_PCK_NPU {
-				reg = <SUN60IW2_PCK_NPU>;
-			};
-
-			pd_usb2@SUN60IW2_PCK_USB2 {
-				reg = <SUN60IW2_PCK_USB2>;
-			};
-
-			pd_de_sys@SUN60IW2_PCK_DE_SYS {
-				reg = <SUN60IW2_PCK_DE_SYS>;
-			};
-
-			pd_vo@SUN60IW2_PCK_VO {
-				reg = <SUN60IW2_PCK_VO>;
-			};
-
-			pd_vo1@SUN60IW2_PCK_VO1 {
-				reg = <SUN60IW2_PCK_VO1>;
-			};
-		};
+	pd: power-controller@7060000 {
+		compatible = "allwinner,sun60i-a733-pck-600";
+		reg = <0x0 0x07060000 0x0 0xb000>;
+		clocks = <&r_ccu CLK_R_PPU>;
+		#power-domain-cells = <1>;
 	};
 
 

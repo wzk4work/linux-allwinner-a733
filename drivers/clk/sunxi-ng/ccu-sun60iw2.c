@@ -23,6 +23,7 @@
 #include "ccu_nm.h"
 
 #include "ccu-sun60iw2.h"
+#include "ccu-sun60iw2-compat.h"
 
 #define SUNXI_CCU_VERSION		"1.0.17"
 
@@ -66,16 +67,6 @@ static struct ccu_nm pll_ddr_clk = {
 	.m		= _SUNXI_CCU_DIV(20, 3), /* output divider */
 	.min_rate	= 159000000,
 	.max_rate	= 2520000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x0028, BIT(31), /* pattern0 */
-			0x002C, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x0020,
-		.hw.init	= CLK_HW_INIT("pll-ddr", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 #define SUN60IW2_PLL_PERI0_CTRL_REG   0x00A0
@@ -88,16 +79,6 @@ static struct ccu_nm pll_peri0_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x00A8, BIT(31), /* pattern0 */
-			0x00AC, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x00A0,
-		.hw.init	= CLK_HW_INIT("pll-peri0", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 static SUNXI_CCU_M(pll_peri0_2x_clk, "pll-peri0-2x",
@@ -132,16 +113,6 @@ static struct ccu_nm pll_peri1_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x00C8, BIT(31), /* pattern0 */
-			0x00CC, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x00C0,
-		.hw.init	= CLK_HW_INIT("pll-peri1", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 static SUNXI_CCU_M(pll_peri1_2x_clk, "pll-peri1-2x",
@@ -179,16 +150,6 @@ static struct ccu_nm pll_gpu0_clk = {
 	.m		= _SUNXI_CCU_DIV(20, 3), /* output divider */
 	.min_rate	= 159000000,
 	.max_rate	= 2520000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x00E8, BIT(31), /* pattern0 */
-			0x00EC, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x00E0,
-		.hw.init	= CLK_HW_INIT("pll-gpu", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 #define SUN60IW2_PLL_VIDEO0_CTRL_REG   0x0120
@@ -201,16 +162,6 @@ static struct ccu_nm pll_video0_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x0128, BIT(31), /* pattern0 */
-			0x012C, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x0120,
-		.hw.init	= CLK_HW_INIT("pll-video0", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 static SUNXI_CCU_M(pll_video0_4x_clk, "pll-video0-4x",
@@ -234,16 +185,6 @@ static struct ccu_nm pll_video1_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x0148, BIT(31), /* pattern0 */
-			0x014C, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x0140,
-		.hw.init	= CLK_HW_INIT("pll-video1", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 static SUNXI_CCU_M(pll_video1_4x_clk, "pll-video1-4x",
@@ -266,16 +207,6 @@ static struct ccu_nm pll_video2_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x0168, BIT(31), /* pattern0 */
-			0x016C, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x0160,
-		.hw.init	= CLK_HW_INIT("pll-video2", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 static SUNXI_CCU_M(pll_video2_4x_clk, "pll-video2-4x",
@@ -299,16 +230,6 @@ static struct ccu_nm pll_ve0_clk = {
 	.m		= _SUNXI_CCU_DIV(20, 3), /* output divider */
 	.min_rate	= 159000000,
 	.max_rate	= 2520000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x0228, BIT(31), /* pattern0 */
-			0x022C, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x0220,
-		.hw.init	= CLK_HW_INIT("pll-ve0", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 #define SUN60IW2_PLL_VE1_CTRL_REG   0x0240
@@ -322,16 +243,6 @@ static struct ccu_nm pll_ve1_clk = {
 	.m		= _SUNXI_CCU_DIV(20, 3), /* output divider */
 	.min_rate	= 159000000,
 	.max_rate	= 2520000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x0248, BIT(31), /* pattern0 */
-			0x024C, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x0240,
-		.hw.init	= CLK_HW_INIT("pll-ve1", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 #define SUN60IW2_PLL_AUDIO0_CTRL_REG   0x0260
@@ -348,9 +259,7 @@ static struct ccu_nm pll_audio0_4x_clk = {
 	.enable		= BIT(31),
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.m		= _SUNXI_CCU_DIV(16, 7),
-	.sdm		= _SUNXI_CCU_SDM_PATTERN1(pll_audio0_4x_sdm_table,
-			0x0268, BIT(31), /* pattern0 */
-			0x026c, BIT(31) | BIT(27)), /* pattern1 */
+	.sdm		= _SUNXI_CCU_SDM(pll_audio0_4x_sdm_table, BIT(24), 0x0268, BIT(31)),
 	.min_rate	= 90316800,
 	.max_rate	= 90316800,
 	.common		= {
@@ -373,16 +282,6 @@ static struct ccu_nm pll_audio1_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 75, 129),
 	.min_rate	= 1800000000,
 	.max_rate	= 3096000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x0288, BIT(31), /* pattern0 */
-			0x028C, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x0280,
-		.hw.init	= CLK_HW_INIT("pll-audio1", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 static SUNXI_CCU_M(pll_audio1_div2_clk, "pll-audio1-div2",
@@ -406,16 +305,6 @@ static struct ccu_nm pll_npu_clk = {
 	.m		= _SUNXI_CCU_DIV(20, 3), /* output divider */
 	.min_rate	= 159000000,
 	.max_rate	= 2520000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x02A8, BIT(31), /* pattern0 */
-			0x02AC, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x02A0,
-		.hw.init	= CLK_HW_INIT("pll-npu", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 #define SUN60IW2_PLL_DE_CTRL_REG   0x02E0
@@ -428,16 +317,6 @@ static struct ccu_nm pll_de_clk = {
 	.n		= _SUNXI_CCU_MULT_MIN_MAX(8, 8, 53, 105),
 	.min_rate	= 1272000000,
 	.max_rate	= 2520000000,
-	.sdm		= _SUNXI_CCU_SDM_INFO_PATTERN1(
-			0x02E8, BIT(31), /* pattern0 */
-			0x02EC, BIT(27)), /* pattern1 */
-	.common		= {
-		.reg		= 0x02E0,
-		.hw.init	= CLK_HW_INIT("pll-de", "pll-ref",
-				&ccu_nm_ops,
-				CLK_SET_RATE_UNGATE |
-				CLK_IGNORE_UNUSED),
-	},
 };
 
 static SUNXI_CCU_M_WITH_GATE(pll_de_4x_clk, "pll-de-4x",
@@ -1034,8 +913,7 @@ static struct ccu_div gpu0_clk = {
 	.common         = {
 		.reg            = 0x0B20,
 		.key_value	= UPD_KEY_VALUE,
-		.key_reg	= 0x0B20,
-		.features	= CCU_FEATURE_KEY_FIELD_MOD,
+		.features	= CCU_FEATURE_UPDATE_BIT,
 		.hw.init        = CLK_HW_INIT_PARENTS("gpu0", gpu0_parents,
 				&ccu_div_ops,
 				CLK_OPS_PARENT_ENABLE | CLK_SET_RATE_NO_REPARENT),
@@ -1595,14 +1473,14 @@ static SUNXI_CCU_M_WITH_GATE(gmac0_phy_clk, "gmac0-phy", "pll-peri0-150m",
 			     0x1410, 0, 5, BIT(31), 0);
 
 static SUNXI_CCU_GATE(gmac0_clk, "gmac0",
-		"dcxo",
+		"ahb",
 		0x141C, BIT(0), 0);
 
 static SUNXI_CCU_M_WITH_GATE(gmac1_phy_clk, "gmac1-phy", "pll-peri0-150m",
 			     0x1420, 0, 5, BIT(31), 0);
 
 static SUNXI_CCU_GATE(gmac1_clk, "gmac1",
-		"dcxo",
+		"ahb",
 		0x142C, BIT(0), 0);
 
 static const char * const vo0_tconlcd_parents[] = { "pll-video0-4x", "pll-video1-4x", "pll-video2-4x", "pll-peri0-2x" };
@@ -2839,81 +2717,47 @@ static struct ccu_common *sun60iw2_ccu_clks[] = {
 #endif
 };
 
-static struct ccu_reg_dump sun60iw2_distbus_restore_clks[] = {
-	{ 0x05C0, AHB_MASTER_KEY_VALUE }, /* AHB_GATE_SW_CFG */
-	{ 0x05E0, MBUS_MASTER_KEY_VALUE }, /* MBUS_MAT_CLK_GATING_REG */
-	{ 0x05E4, MBUS_GATE_KEY_VALUE }, /* MBUS_GATE_ENABLE_REG */
-};
-
 static const struct sunxi_ccu_desc sun60iw2_ccu_desc = {
 	.ccu_clks	= sun60iw2_ccu_clks,
 	.num_ccu_clks	= ARRAY_SIZE(sun60iw2_ccu_clks),
-
 	.hw_clks	= &sun60iw2_hw_clks,
-
 	.resets		= sun60iw2_ccu_resets,
 	.num_resets	= ARRAY_SIZE(sun60iw2_ccu_resets),
 };
 
-static int sun60iw2_ccu_really_probe(struct device_node *node)
+static int sun60iw2_ccu_probe(struct platform_device *pdev)
 {
-	int ret;
+	struct resource *res;
 	void __iomem *reg;
+	int ret;
 
-	reg = of_iomap(node, 0);
-	if (IS_ERR(reg))
-		return PTR_ERR(reg);
+	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
+	if (!res)
+		return -EINVAL;
 
-	/* Pat1 is set due to multiple clock schemes.
-	 * fraction pi enable.
-	 * fraction adm enable.
-	 */
-	set_reg(reg + SUN60IW2_PLL_AUDIO0_PATTERN1_REG, PLL_AUDIO0_PAT1_PI_EN, 1, PLL_AUDIO0_PAT1_PI_EN_OFFSET);
-	set_reg(reg + SUN60IW2_PLL_AUDIO0_PATTERN1_REG, PLL_AUDIO0_PAT1_SDM_EN, 1, PLL_AUDIO0_PAT1_SDM_EN_OFFSET);
+	reg = devm_ioremap(&pdev->dev, res->start, resource_size(res));
+	if (!reg)
+		return -ENOMEM;
 
-	/* Enable AHB_MONITOR_EN and SD_MONITOR_EN.
-	 * When this feature is enabled, it will automatically monitor the traffic of AHB (Advanced High-performance Bus).
-	 * If there is no data, it will automatically turn off the clock of the relevant bus decoder,
-	 * which helps reduce power consumption.*/
-	set_reg(reg + AHB_GATE_EN_REG, 0x1, 1, AHB_MONITOR_ENABLE);
-	set_reg(reg + AHB_GATE_EN_REG, 0x1, 1, SD_MONITOR_ENABLE);
+	sun60i_set_reg(reg + SUN60IW2_PLL_AUDIO0_PATTERN1_REG,
+		       PLL_AUDIO0_PAT1_PI_EN, 1, PLL_AUDIO0_PAT1_PI_EN_OFFSET);
+	sun60i_set_reg(reg + SUN60IW2_PLL_AUDIO0_PATTERN1_REG,
+		       PLL_AUDIO0_PAT1_SDM_EN, 1, PLL_AUDIO0_PAT1_SDM_EN_OFFSET);
 
-	ret = sunxi_parse_sdm_info(node);
-	if (ret)
-		sunxi_debug(NULL, "%s: sdm_info not enabled", __func__);
-
-	ret = sunxi_ccu_probe(node, reg, &sun60iw2_ccu_desc);
+	ret = devm_sunxi_ccu_probe(&pdev->dev, reg, &sun60iw2_ccu_desc);
 	if (ret)
 		return ret;
 
-	sunxi_ccu_sleep_init(reg, sun60iw2_ccu_clks,
-			ARRAY_SIZE(sun60iw2_ccu_clks),
-			sun60iw2_distbus_restore_clks,
-			ARRAY_SIZE(sun60iw2_distbus_restore_clks));
-
-	sunxi_info(NULL, "sunxi ccu driver version: %s\n", SUNXI_CCU_VERSION);
+	dev_info(&pdev->dev, "sun60iw2 full CCU probed (%zu clocks, %zu resets)\n",
+		 sun60iw2_ccu_desc.num_ccu_clks, sun60iw2_ccu_desc.num_resets);
 	return 0;
-}
-
-#if IS_ENABLED(CONFIG_AW_KERNEL_ORIGIN)
-static void __init of_sun60iw2_ccu_init(struct device_node *node)
-{
-	sun60iw2_ccu_really_probe(node);
-}
-
-CLK_OF_DECLARE(sun60iw2_ccu_init, "allwinner,sun60iw2-ccu", of_sun60iw2_ccu_init);
-#else
-static int sun60iw2_ccu_probe(struct platform_device *pdev)
-{
-	struct device_node *node = pdev->dev.of_node;
-
-	return sun60iw2_ccu_really_probe(node);
 }
 
 static const struct of_device_id sun60iw2_ccu_ids[] = {
 	{ .compatible = "allwinner,sun60iw2-ccu" },
 	{ }
 };
+MODULE_DEVICE_TABLE(of, sun60iw2_ccu_ids);
 
 static struct platform_driver sun60iw2_ccu_driver = {
 	.probe	= sun60iw2_ccu_probe,
@@ -2925,25 +2769,10 @@ static struct platform_driver sun60iw2_ccu_driver = {
 
 static int __init sun60iw2_ccu_init(void)
 {
-	int err;
-
-	err = platform_driver_register(&sun60iw2_ccu_driver);
-	if (err)
-		pr_err("register ccu sun60iw2 failed\n");
-
-	return err;
+	return platform_driver_register(&sun60iw2_ccu_driver);
 }
-
 core_initcall(sun60iw2_ccu_init);
 
-static void __exit sun60iw2_ccu_exit(void)
-{
-	platform_driver_unregister(&sun60iw2_ccu_driver);
-}
-module_exit(sun60iw2_ccu_exit);
-#endif
-
-MODULE_DESCRIPTION("Allwinner sun60iw2 clk driver");
-MODULE_AUTHOR("rengaomin<rengaomin@allwinnertech.com>");
-MODULE_LICENSE("GPL v2");
-MODULE_VERSION(SUNXI_CCU_VERSION);
+MODULE_IMPORT_NS("SUNXI_CCU");
+MODULE_DESCRIPTION("Allwinner sun60iw2 full CCU driver");
+MODULE_LICENSE("GPL");
