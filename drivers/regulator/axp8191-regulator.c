@@ -29,6 +29,8 @@ static const struct regulator_ops axp8191_ldo_ops = {
 	.is_enabled = regulator_is_enabled_regmap,
 };
 
+static const struct regulator_ops axp8191_fixed_ops = {};
+
 static const struct regulator_ops axp8191_switch_ops = {
 	.enable = regulator_enable_regmap,
 	.disable = regulator_disable_regmap,
@@ -125,7 +127,7 @@ static const struct regulator_desc axp8191_regulators[] = {
 	{
 		.name = "rtcldo", .of_match = of_match_ptr("rtcldo"),
 		.regulators_node = of_match_ptr("regulators"), .id = 39,
-		.ops = &axp8191_ldo_ops, .type = REGULATOR_VOLTAGE,
+		.ops = &axp8191_fixed_ops, .type = REGULATOR_VOLTAGE,
 		.owner = THIS_MODULE, .n_voltages = 1, .fixed_uV = 1800000,
 	},
 };
