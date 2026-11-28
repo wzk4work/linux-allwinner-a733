@@ -2123,15 +2123,16 @@
 			};
 			reg_bldo5: bldo5 {
 				regulator-name = "axp8191-bldo5";
-				regulator-min-microvolt = <500000>;
-				regulator-max-microvolt = <3400000>;
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
 				regulator-enable-ramp-delay = <1000>;
+				regulator-boot-on;
 				regulator-always-on;
 			};
 			reg_cldo1: cldo1 {
 				regulator-name = "axp8191-cldo1";
-				regulator-min-microvolt = <500000>;
-				regulator-max-microvolt = <3500000>;
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
 				regulator-enable-ramp-delay = <1000>;
 				regulator-boot-on;
 				regulator-always-on;
@@ -3904,4 +3905,13 @@
 
 &usb2_phy1 {
 	vbus-supply = <&reg_usb0_vbus>;
+};
+
+&pio {
+	pb8-audio-en-hog {
+		gpio-hog;
+		gpios = <PB 8 GPIO_ACTIVE_HIGH>;
+		output-high;
+		line-name = "pb8-gpio40-en";
+	};
 };
