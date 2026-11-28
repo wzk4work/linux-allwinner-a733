@@ -101,16 +101,9 @@ static int aic_btlpm_probe(struct platform_device *pdev)
 	if (!data)
 		return -ENOMEM;
 
-	data->bt_rst_n = devm_gpiod_get_optional(dev, "bt_rst_n", GPIOD_OUT_HIGH);
+	data->bt_rst_n = devm_gpiod_get_optional(dev, "bt_rst_n", GPIOD_OUT_LOW);
 	if (IS_ERR(data->bt_rst_n))
 		return dev_err_probe(dev, PTR_ERR(data->bt_rst_n), "bt_rst_n gpio\n");
-
-	if (data->bt_rst_n) {
-		/* Pulse reset: assert (logical 1 = physical LOW), wait, deassert (logical 0 = physical HIGH) */
-		msleep(20);
-		gpiod_set_value_cansleep(data->bt_rst_n, 0);
-		msleep(50);
-	}
 
 	data->bt_wake = devm_gpiod_get_optional(dev, "bt_wake", GPIOD_OUT_HIGH);
 	if (IS_ERR(data->bt_wake))
