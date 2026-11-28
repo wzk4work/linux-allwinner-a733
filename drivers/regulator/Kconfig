@@ -220,6 +220,12 @@ config REGULATOR_AXP20X
 	  This driver provides support for the voltage regulators on the
 	  AXP20X PMIC.
 
+config REGULATOR_AXP8191
+	tristate "X-POWERS AXP8191 PMIC Regulators"
+	depends on MFD_AXP8191
+	help
+	  Minimal DCDC regulator support for the AXP8191 PMIC.
+
 config REGULATOR_BCM590XX
 	tristate "Broadcom BCM590xx PMU Regulators"
 	depends on MFD_BCM590XX

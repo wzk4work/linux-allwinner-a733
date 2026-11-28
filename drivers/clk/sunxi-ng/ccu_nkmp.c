@@ -6,6 +6,7 @@
 
 #include <linux/clk-provider.h>
 #include <linux/io.h>
+#include <linux/iopoll.h>
 
 #include "ccu_gate.h"
 #include "ccu_nkmp.h"
@@ -117,6 +118,8 @@ static unsigned long ccu_nkmp_recalc_rate(struct clk_hw *hw,
 	if (!m)
 		m++;
 
+	if (nkmp->p_reg)
+		reg = readl(nkmp->common.base + nkmp->p_reg);
 	p = reg >> nkmp->p.shift;
 	p &= (1 << nkmp->p.width) - 1;
 
@@ -168,7 +171,7 @@ static int ccu_nkmp_set_rate(struct clk_hw *hw, unsigned long rate,
 	u32 n_mask = 0, k_mask = 0, m_mask = 0, p_mask = 0;
 	struct _ccu_nkmp _nkmp;
 	unsigned long flags;
-	u32 reg;
+	u32 reg, preg, old_p, new_p;
 
 	if (nkmp->common.features & CCU_FEATURE_FIXED_POSTDIV)
 		rate = rate * nkmp->fixed_post_div;
@@ -206,14 +209,39 @@ static int ccu_nkmp_set_rate(struct clk_hw *hw, unsigned long rate,
 	spin_lock_irqsave(nkmp->common.lock, flags);
 
 	reg = readl(nkmp->common.base + nkmp->common.reg);
-	reg &= ~(n_mask | k_mask | m_mask | p_mask);
+	reg &= ~(n_mask | k_mask | m_mask);
+	if (!nkmp->p_reg)
+		reg &= ~p_mask;
 
 	reg |= ((_nkmp.n - nkmp->n.offset) << nkmp->n.shift) & n_mask;
 	reg |= ((_nkmp.k - nkmp->k.offset) << nkmp->k.shift) & k_mask;
 	reg |= ((_nkmp.m - nkmp->m.offset) << nkmp->m.shift) & m_mask;
-	reg |= (ilog2(_nkmp.p) << nkmp->p.shift) & p_mask;
+	if (!nkmp->p_reg) {
+		reg |= (ilog2(_nkmp.p) << nkmp->p.shift) & p_mask;
+		writel(reg, nkmp->common.base + nkmp->common.reg);
+	} else {
+		preg = readl(nkmp->common.base + nkmp->p_reg);
+		old_p = (preg & p_mask) >> nkmp->p.shift;
+		new_p = ilog2(_nkmp.p);
+		if (new_p > old_p) {
+			preg = (preg & ~p_mask) | ((new_p << nkmp->p.shift) & p_mask);
+			writel(preg, nkmp->common.base + nkmp->p_reg);
+		}
+		writel(reg, nkmp->common.base + nkmp->common.reg);
+	}
 
-	writel(reg, nkmp->common.base + nkmp->common.reg);
+	if (nkmp->common.features & CCU_FEATURE_CLEAR_MOD) {
+		reg |= nkmp->common.clear;
+		writel(reg, nkmp->common.base + nkmp->common.reg);
+		readl_poll_timeout_atomic(nkmp->common.base + nkmp->common.reg,
+					  reg, !(reg & nkmp->common.clear), 100, 10000);
+	}
+
+	if (nkmp->p_reg && new_p < old_p) {
+		preg = readl(nkmp->common.base + nkmp->p_reg);
+		preg = (preg & ~p_mask) | ((new_p << nkmp->p.shift) & p_mask);
+		writel(preg, nkmp->common.base + nkmp->p_reg);
+	}
 
 	spin_unlock_irqrestore(nkmp->common.lock, flags);
 

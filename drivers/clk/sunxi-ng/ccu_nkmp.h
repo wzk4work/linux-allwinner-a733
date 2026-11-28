@@ -20,6 +20,8 @@
 struct ccu_nkmp {
 	u32			enable;
 	u32			lock;
+	/* A733 CPU PLLs keep P in the companion CPU clock register. */
+	u16			p_reg;
 
 	struct ccu_mult_internal	n;
 	struct ccu_mult_internal	k;

@@ -22,6 +22,10 @@
 #define CCU_FEATURE_DUAL_DIV		BIT(10)
 #define CCU_FEATURE_UPDATE_BIT		BIT(11)
 #define CCU_FEATURE_IOSC_CALIBRATION	BIT(12)
+/* Gate registers whose write-enable key reads back as zero. */
+#define CCU_FEATURE_GATE_KEY		BIT(13)
+/* Some A733 PLLs use a self-clearing update bit after a rate change. */
+#define CCU_FEATURE_CLEAR_MOD		BIT(14)
 
 /* MMC timing mode switch bit */
 #define CCU_MMC_NEW_TIMING_MODE		BIT(30)
@@ -35,6 +39,8 @@ struct ccu_common {
 	void __iomem	*base;
 	u16		reg;
 	u16		lock_reg;
+	u32		clear;
+	u32		key_value;
 	u32		prediv;
 
 	unsigned long	min_rate;

@@ -382,6 +382,8 @@ static const struct of_device_id of_platform_serial_table[] = {
 	{ .compatible = "ns16450",  .data = (void *)PORT_16450, },
 	{ .compatible = "ns16550a", .data = (void *)PORT_16550A, },
 	{ .compatible = "ns16550",  .data = (void *)PORT_16550, },
+	/* Allwinner UART v100 has a 16550A register set on 32-bit spacing. */
+	{ .compatible = "allwinner,uart-v100", .data = (void *)PORT_16550A, },
 	{ .compatible = "ns16750",  .data = (void *)PORT_16750, },
 	{ .compatible = "ns16850",  .data = (void *)PORT_16850, },
 	{ .compatible = "nxp,lpc3220-uart", .data = (void *)PORT_LPC3220, },

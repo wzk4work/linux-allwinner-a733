@@ -1211,6 +1211,13 @@ config I2C_SUN6I_P2WI
 	  This interface is used to connect to specific PMIC devices (like the
 	  AXP221).
 
+config I2C_SUNXI_V101
+	tristate "Allwinner TWI v101 controller"
+	depends on I2C && (ARCH_SUNXI || COMPILE_TEST)
+	help
+	  Minimal master-mode support for the Allwinner TWI v101 controller,
+	  used by the A733 R-domain PMIC bus during early bring-up.
+
 config I2C_SYNQUACER
 	tristate "Socionext SynQuacer I2C controller"
 	depends on ARCH_SYNQUACER || COMPILE_TEST

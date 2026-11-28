@@ -238,6 +238,14 @@ config MFD_AXP20X_RSB
 	  components like regulators or the PEK (Power Enable Key) under the
 	  corresponding menus.
 
+config MFD_AXP8191
+	tristate "X-Powers AXP8191 PMIC"
+	select MFD_CORE
+	select REGMAP_I2C
+	depends on I2C
+	help
+	  Minimal core support for the AXP8191 PMIC used on Allwinner A733 boards.
+
 config MFD_CGBC
 	tristate "Congatec Board Controller"
 	select MFD_CORE

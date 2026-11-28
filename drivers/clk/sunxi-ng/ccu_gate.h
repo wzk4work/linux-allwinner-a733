@@ -96,6 +96,23 @@ struct ccu_gate {
 		}							\
 	}
 
+/* The key is written with the gate bit in the same register. */
+#define SUNXI_CCU_GATE_DATA_WITH_KEY(_struct, _name, _data, _reg, _key, \
+				     _gate, _flags)				\
+	struct ccu_gate _struct = {					\
+		.enable	= _gate,					\
+		.common	= {						\
+			.reg		= _reg,				\
+			.key_value	= _key,				\
+			.features	= CCU_FEATURE_GATE_KEY,		\
+			.hw.init	=					\
+				CLK_HW_INIT_PARENTS_DATA(_name,		\
+						 _data,			\
+						 &ccu_gate_ops,		\
+						 _flags),		\
+		},						\
+	}
+
 #define SUNXI_CCU_GATE_DATA_WITH_PREDIV(_struct, _name, _parent, _reg,	\
 					_gate, _prediv, _flags)		\
 	struct ccu_gate _struct = {					\
