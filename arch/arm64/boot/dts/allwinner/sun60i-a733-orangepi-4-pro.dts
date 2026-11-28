@@ -3907,11 +3907,15 @@
 	vbus-supply = <&reg_usb0_vbus>;
 };
 
-&pio {
-	pb8-audio-en-hog {
-		gpio-hog;
-		gpios = <PB 8 GPIO_ACTIVE_HIGH>;
-		output-high;
-		line-name = "pb8-gpio40-en";
+/ {
+	reg_pb8_en: regulator-pb8-en {
+		compatible = "regulator-fixed";
+		regulator-name = "pb8-gpio40-en";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&pio PB 8 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+		regulator-always-on;
 	};
 };
