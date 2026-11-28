@@ -420,6 +420,7 @@
 };
 
 &pio {
+	vcc-pk-supply = <&reg_bldo1>;
 	//gpio-line-names =
 	///* PA */
 	//"", "", "", "",
