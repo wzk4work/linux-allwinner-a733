@@ -3889,6 +3889,12 @@
 };
 
 &sdc0 {
+	cd-gpios = <&pio PF 6 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+	cd-debounce-delay-ms = <200>;
+	/delete-property/ sd-uhs-sdr50;
+	/delete-property/ sd-uhs-ddr50;
+	/delete-property/ sd-uhs-sdr104;
+	max-frequency = <50000000>;
 	vmmc-supply = <&reg_sdc0_vcc>;
 	vqmmc-supply = <&reg_sdc0_vcc>;
 };
