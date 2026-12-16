@@ -1074,7 +1074,7 @@ static SUNXI_CCU_MP_WITH_MUX_GATE_NO_INDEX(smhc2_clk, "smhc2",
 		0, 5,	/* M */
 		8, 5,	/* N */
 		24, 3,	/* mux */
-		BIT(31), CLK_SET_RATE_NO_REPARENT);
+		BIT(31), 0);
 
 static SUNXI_CCU_GATE(smhc2_gate_clk, "smhc2-gate",
 		"dcxo",
