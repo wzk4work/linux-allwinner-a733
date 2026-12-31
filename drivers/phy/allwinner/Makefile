@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+obj-$(CONFIG_PHY_SUN4I_USB)		+= phy-sun4i-usb.o
+obj-$(CONFIG_PHY_SUN6I_MIPI_DPHY)	+= phy-sun6i-mipi-dphy.o
+obj-$(CONFIG_PHY_SUN9I_USB)		+= phy-sun9i-usb.o
+obj-$(CONFIG_PHY_SUN50I_USB3)		+= phy-sun50i-usb3.o
+obj-$(CONFIG_PHY_SUNXI_CADENCE_COMBO)	+= phy-sunxi-cadence-combo.o
+obj-$(CONFIG_PHY_SUNXI_U2PLAT)		+= phy-sunxi-u2plat.o
+obj-$(CONFIG_PHY_SUN60I_USB2)		+= phy-sun60i-usb2.o
