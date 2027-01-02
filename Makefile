@@ -836,6 +836,7 @@ ifeq ($(KBUILD_EXTMOD),)
 # Objects we will link into vmlinux / subdirs we need to visit
 core-y		:=
 drivers-y	:=
+drivers-$(CONFIG_AW_BSP)	+= bsp/
 libs-y		:= lib/
 endif # KBUILD_EXTMOD
 

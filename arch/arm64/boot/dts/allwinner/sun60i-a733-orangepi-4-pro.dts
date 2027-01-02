@@ -3672,8 +3672,8 @@
 		sensor1_dvdd-supply = <>;
 		sensor1_dvdd_vol = <>;
 		sensor1_power_en = <>;
-		sensor1_reset = <&pio PE 13 GPIO_ACTIVE_LOW>;
-		sensor1_pwdn = <&pio PE 6 GPIO_ACTIVE_HIGH>;
+		sensor1_reset-gpios = <&pio PE 13 GPIO_ACTIVE_LOW>;
+		sensor1_pwdn-gpios = <&pio PE 6 GPIO_ACTIVE_HIGH>;
 		//status = "disabled";
 		status = "okay";
 	};

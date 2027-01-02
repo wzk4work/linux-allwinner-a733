@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+menu "sensor driver select"
+	depends on AW_VIDEO_SUNXI_VIN
+
+endmenu
