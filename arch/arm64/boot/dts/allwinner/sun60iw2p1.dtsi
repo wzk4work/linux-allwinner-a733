@@ -52,6 +52,24 @@
 		twi13 = &s_twi0;
 		twi14 = &s_twi1;
 		twi15 = &s_twi2;
+		/* i2cN aliases for the TWI controllers (same numbering as the
+		 * vendor 6.6 BSP board DT files). */
+		i2c0 = &twi0;
+		i2c1 = &twi1;
+		i2c2 = &twi2;
+		i2c3 = &twi3;
+		i2c4 = &twi4;
+		i2c5 = &twi5;
+		i2c6 = &twi6;
+		i2c7 = &twi7;
+		i2c8 = &twi8;
+		i2c9 = &twi9;
+		i2c10 = &twi10;
+		i2c11 = &twi11;
+		i2c12 = &twi12;
+		i2c13 = &s_twi0;
+		i2c14 = &s_twi1;
+		i2c15 = &s_twi2;
 		pwm0 = &pwm0;
 		pwm1 = &pwm1;
 		pwm2 = &s_pwm0;
