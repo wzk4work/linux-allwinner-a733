@@ -2678,7 +2678,6 @@
 				interrupts = <GIC_SPI 134 IRQ_TYPE_LEVEL_HIGH>;
 				work_mode = <0x0>;
 				device_id = <0>;
-				iommus = <&mmu_aw 2 0>;
 				status = "okay";
 			};
 			isp00:isp@5900000 {
@@ -2687,7 +2686,6 @@
 				interrupts = <GIC_SPI 129 IRQ_TYPE_LEVEL_HIGH>;
 				work_mode = <0x0>;
 				device_id = <0>;
-				iommus = <&mmu_aw 2 0>;
 				status = "okay";
 			};
 			isp01:isp@58ffffc {
@@ -2696,7 +2694,6 @@
 				interrupts = <GIC_SPI 130 IRQ_TYPE_LEVEL_HIGH>;
 				work_mode = <0xff>;
 				device_id = <1>;
-				iommus = <&mmu_aw 2 0>;
 				status = "okay";
 			};
 			isp02:isp@58ffff8 {
@@ -2705,7 +2702,6 @@
 				interrupts = <GIC_SPI 131 IRQ_TYPE_LEVEL_HIGH>;
 				work_mode = <0xff>;
 				device_id = <2>;
-				iommus = <&mmu_aw 2 0>;
 				status = "okay";
 			};
 			isp03:isp@58ffff4 {
@@ -2714,25 +2710,21 @@
 				interrupts = <GIC_SPI 132 IRQ_TYPE_LEVEL_HIGH>;
 				work_mode = <0xff>;
 				device_id = <3>;
-				iommus = <&mmu_aw 2 0>;
 				status = "okay";
 			};
 			isp10:isp@4 {
 				compatible = "allwinner,sunxi-isp";
 				device_id = <4>;
-				iommus = <&mmu_aw 2 0>;
 				status = "okay";
 			};
 			isp20:isp@5 {
 				compatible = "allwinner,sunxi-isp";
 				device_id = <5>;
-				iommus = <&mmu_aw 2 0>;
 				status = "okay";
 			};
 			isp30:isp@6 {
 				compatible = "allwinner,sunxi-isp";
 				device_id = <6>;
-				iommus = <&mmu_aw 2 0>;
 				status = "okay";
 			};
 			scaler00:scaler@5910000 {
@@ -2741,7 +2733,6 @@
 				interrupts = <GIC_SPI 121 IRQ_TYPE_LEVEL_HIGH>;
 				work_mode = <0x0>;
 				device_id = <0>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler01:scaler@590fffc {
@@ -2749,7 +2740,6 @@
 				reg = <0x0 0x0590fffc 0x0 0x404>;
 				work_mode = <0xff>;
 				device_id = <1>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler02:scaler@590fff8 {
@@ -2757,7 +2747,6 @@
 				reg = <0x0 0x0590fff8 0x0 0x408>;
 				work_mode = <0xff>;
 				device_id = <2>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler03:scaler@590fff4 {
@@ -2765,7 +2754,6 @@
 				reg = <0x0 0x0590fff4 0x0 0x40c>;
 				work_mode = <0xff>;
 				device_id = <3>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler10:scaler@5910400 {
@@ -2774,7 +2762,6 @@
 				interrupts = <GIC_SPI 122 IRQ_TYPE_LEVEL_HIGH>;
 				work_mode = <0x0>;
 				device_id = <4>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler11:scaler@59103fc {
@@ -2782,7 +2769,6 @@
 				reg = <0x0 0x059103fc 0x0 0x404>;
 				work_mode = <0xff>;
 				device_id = <5>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler12:scaler@59103f8 {
@@ -2790,7 +2776,6 @@
 				reg = <0x0 0x059103f8 0x0 0x408>;
 				work_mode = <0xff>;
 				device_id = <6>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler13:scaler@59103f4 {
@@ -2798,7 +2783,6 @@
 				reg = <0x0 0x059103f4 0x0 0x40c>;
 				work_mode = <0xff>;
 				device_id = <7>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler20:scaler@5910800 {
@@ -2807,7 +2791,6 @@
 				interrupts = <GIC_SPI 123 IRQ_TYPE_LEVEL_HIGH>;
 				work_mode = <0x0>;
 				device_id = <8>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler21:scaler@59107fc {
@@ -2815,7 +2798,6 @@
 				reg = <0x0 0x059107fc 0x0 0x404>;
 				work_mode = <0xff>;
 				device_id = <9>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler22:scaler@59107f8 {
@@ -2823,7 +2805,6 @@
 				reg = <0x0 0x059107f8 0x0 0x408>;
 				work_mode = <0xff>;
 				device_id = <10>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler23:scaler@59107f4 {
@@ -2831,7 +2812,6 @@
 				reg = <0x0 0x059107f4 0x0 0x40c>;
 				work_mode = <0xff>;
 				device_id = <11>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler30:scaler@5910c00 {
@@ -2840,7 +2820,6 @@
 				interrupts = <GIC_SPI 124 IRQ_TYPE_LEVEL_HIGH>;
 				work_mode = <0x0>;
 				device_id = <12>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler31:scaler@5910bfc {
@@ -2848,7 +2827,6 @@
 				reg = <0x0 0x05910bfc 0x0 0x404>;
 				work_mode = <0xff>;
 				device_id = <13>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler32:scaler@5910bf8 {
@@ -2856,7 +2834,6 @@
 				reg = <0x0 0x05910bf8 0x0 0x408>;
 				work_mode = <0xff>;
 				device_id = <14>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler33:scaler@5910bf4 {
@@ -2864,19 +2841,16 @@
 				reg = <0x0 0x05910bf4 0x0 0x40c>;
 				work_mode = <0xff>;
 				device_id = <15>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler40:scaler@16 {
 				compatible = "allwinner,sunxi-scaler";
 				device_id = <16>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			scaler50:scaler@17 {
 				compatible = "allwinner,sunxi-scaler";
 				device_id = <17>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			actuator0: actuator@2108180 {
@@ -3068,7 +3042,6 @@
 				vinc0_sensor_list = <0>;
 				device_id = <0>;
 				work_mode = <0x0>;
-				iommus = <&mmu_aw 1 0>;
 				status = "okay";
 			};
 			vinc01:vinc@582fffc {
@@ -3085,7 +3058,6 @@
 				vinc1_sensor_list = <0>;
 				device_id = <1>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 
@@ -3103,7 +3075,6 @@
 				vinc2_sensor_list = <0>;
 				device_id = <2>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc03:vinc@582fff4 {
@@ -3120,7 +3091,6 @@
 				vinc3_sensor_list = <0>;
 				device_id = <3>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc10:vinc@5831000 {
@@ -3138,7 +3108,6 @@
 				vinc4_sensor_list = <0>;
 				device_id = <4>;
 				work_mode = <0x0>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc11:vinc@5830ffc {
@@ -3155,7 +3124,6 @@
 				vinc5_sensor_list = <0>;
 				device_id = <5>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc12:vinc@5830ff8 {
@@ -3172,7 +3140,6 @@
 				vinc6_sensor_list = <0>;
 				device_id = <6>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc13:vinc@5830ff4 {
@@ -3189,7 +3156,6 @@
 				vinc7_sensor_list = <0>;
 				device_id = <7>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc20:vinc@5832000 {
@@ -3207,7 +3173,6 @@
 				vinc8_sensor_list = <0>;
 				device_id = <8>;
 				work_mode = <0x0>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc21:vinc@5831ffc {
@@ -3224,7 +3189,6 @@
 				vinc9_sensor_list = <0>;
 				device_id = <9>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc22:vinc@5831ff8 {
@@ -3241,7 +3205,6 @@
 				vinc10_sensor_list = <0>;
 				device_id = <10>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc23:vinc@5831ff4 {
@@ -3258,7 +3221,6 @@
 				vinc11_sensor_list = <0>;
 				device_id = <11>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc30:vinc@5833000 {
@@ -3276,7 +3238,6 @@
 				vinc12_sensor_list = <0>;
 				device_id = <12>;
 				work_mode = <0x0>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc31:vinc@5832ffc {
@@ -3293,7 +3254,6 @@
 				vinc13_sensor_list = <0>;
 				device_id = <13>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc32:vinc@5832ff8 {
@@ -3310,7 +3270,6 @@
 				vinc14_sensor_list = <0>;
 				device_id = <14>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc33:vinc@5832ff4 {
@@ -3327,7 +3286,6 @@
 				vinc15_sensor_list = <0>;
 				device_id = <15>;
 				work_mode = <0xff>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc40:vinc@5834000 {
@@ -3345,7 +3303,6 @@
 				vinc16_sensor_list = <0>;
 				device_id = <16>;
 				work_mode = <0x0>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 			vinc50:vinc@5835000 {
@@ -3363,7 +3320,6 @@
 				vinc17_sensor_list = <0>;
 				device_id = <17>;
 				work_mode = <0x0>;
-				iommus = <&mmu_aw 1 0>;
 				status = "disabled";
 			};
 		};
