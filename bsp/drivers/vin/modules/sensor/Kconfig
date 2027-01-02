@@ -2,4 +2,8 @@
 menu "sensor driver select"
 	depends on AW_VIDEO_SUNXI_VIN
 
+config SENSOR_OV13850
+	tristate "use ov13850 driver"
+	default n
+
 endmenu
