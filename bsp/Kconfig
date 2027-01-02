@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "Allwinner BSP"
+
+config AW_BSP
+	bool "Allwinner BSP drivers"
+	depends on ARCH_SUNXI
+	help
+	  Enable Allwinner vendor BSP drivers ported to this kernel.
+
+config ARCH_SUN60IW2
+	bool "Allwinner sun60iw2 (A733) BSP support"
+	depends on AW_BSP && ARM64
+	default y
+	help
+	  Select this for the Allwinner A733 (sun60iw2) platform.
+
+choice
+	prompt "Allwinner BSP kernel type"
+	depends on AW_BSP
+	default AW_KERNEL_ORIGIN
+	help
+	  Select the kernel flavour the Allwinner BSP drivers are built for.
+
+config AW_KERNEL_ORIGIN
+	bool "Mainline (origin) kernel"
+	help
+	  Build the BSP drivers against a mainline kernel. This disables
+	  AOSP/ION/dma-heap specific code paths.
+
+config AW_KERNEL_AOSP
+	bool "Android/AOSP kernel"
+endchoice
+
+source "bsp/drivers/Kconfig"
+
+endmenu
